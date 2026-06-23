@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f1623;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 0;
+  }
+  body.theme-light {
+    background: #f5f7fb;
+    color: #0f172a;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, #1a2744 0%, #0f1e3d 100%);
+    border-bottom: 2px solid #2d4a8a;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-header .icon {
+    width: 36px; height: 36px;
+    background: #2563eb;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .app-header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+  .author {
+    margin-left: auto;
+    color: #bfc6d0;
+    font-size: 1.15rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+  body.theme-light .app-header {
+    background: linear-gradient(135deg, #e6efff 0%, #dbeafe 100%);
+    border-bottom-color: #bfdbfe;
+  }
+  body.theme-light .app-header h1 { color: #0f172a; }
+  body.theme-light .author { color: #334155; }
+  .main-layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 0;
+    height: calc(100vh - 60px);
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    background: #131c2e;
+    border-right: 1px solid #1e2d4a;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  body.theme-light .left-panel {
+    background: #eef2ff;
+    border-right-color: #cbd5e1;
+  }
+
+  .section-card {
+    background: #1a2540;
+    border: 1.5px solid #2a3a5c;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  body.theme-light .section-card {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+  .section-card.active-section {
+    border-color: #3b5fc0;
+    box-shadow: 0 0 0 1px #3b5fc020;
+  }
+  body.theme-light .section-card.active-section {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 1px rgba(96,165,250,0.18);
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  body.theme-light .section-label { color: #475569; }
+
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-option {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; padding: 8px 12px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .radio-option:hover { background: #1e3050; border-color: #3b5fc040; }
+  .radio-option.selected { background: #1e3a6e22; border-color: #3b82f6; }
+  .radio-dot {
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    border: 2px solid #4a5568;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .radio-option.selected .radio-dot { border-color: #3b82f6; }
+  .radio-dot-inner {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #3b82f6;
+    transform: scale(0);
+    transition: transform 0.15s;
+  }
+  .radio-option.selected .radio-dot-inner { transform: scale(1); }
+  .radio-label { font-size: 0.9rem; color: #cbd5e1; }
+  body.theme-light .radio-label { color: #0f172a; }
+
+  /* State Table */
+  .var-input-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .var-input-row label { font-size: 0.78rem; color: #94a3b8; }
+  body.theme-light .var-input-row label { color: #334155; }
+  .var-input-row input {
+    background: #0f1623;
+    border: 1.5px solid #2a3a5c;
+    border-radius: 6px;
+    color: #e2e8f0;
+    padding: 7px 10px;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  body.theme-light .var-input-row input {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  .var-input-row input:focus { border-color: #3b82f6; }
+
+  .state-table-wrapper { overflow-x: auto; margin-bottom: 12px; }
+  .state-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .state-table th {
+    background: #0f1a30;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 7px 10px;
+    border: 1px solid #1e2d4a;
+    text-align: center;
+  }
+  body.theme-light .state-table th {
+    background: #e2e8f0;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+  .state-table td {
+    border: 1px solid #1e2d4a;
+    padding: 3px 4px;
+    text-align: center;
+  }
+  body.theme-light .state-table td { border-color: #cbd5e1; }
+  .state-table td input {
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    text-align: center;
+    width: 100%;
+    font-size: 0.82rem;
+    outline: none;
+    padding: 4px;
+    border-radius: 4px;
+  }
+  body.theme-light .state-table td input { color: #0f172a; }
+  .state-table td input:focus { background: #1e3050; }
+  .state-table tr:nth-child(even) td { background: #161e30; }
+  body.theme-light .state-table tr:nth-child(even) td { background: #f1f5f9; }
+
+  .table-btns { display: flex; gap: 8px; }
+  .btn-secondary {
+    flex: 1; padding: 8px 12px;
+    background: #1a2540;
+    border: 1.5px solid #2a3a5c;
+    border-radius: 7px;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: #3b5fc0; color: #cbd5e1; background: #1e2d4a; }
+
+  .add-row-btn {
+    width: 100%; padding: 7px;
+    background: #0f1a2e;
+    border: 1.5px dashed #2a3a5c;
+    border-radius: 6px;
+    color: #4a6080;
+    font-size: 0.8rem;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: all 0.15s;
+  }
+  .add-row-btn:hover { border-color: #3b82f6; color: #3b82f6; }
+
+  /* BOTTOM ACTIONS */
+  .bottom-bar {
+    padding: 14px 20px;
+    border-top: 1px solid #1e2d4a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f1623;
+  }
+  body.theme-light .bottom-bar {
+    border-top-color: #cbd5e1;
+    background: #f8fafc;
+  }
+  .btn-settings {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    background: transparent;
+    border: 1.5px solid #2a3a5c;
+    border-radius: 7px;
+    color: #64748b;
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-settings:hover { border-color: #4a5568; color: #94a3b8; }
+  .btn-generate {
+    padding: 10px 32px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 4px 14px #2563eb44;
+  }
+  .btn-generate:hover { background: linear-gradient(135deg, #3b7bff, #2563eb); transform: translateY(-1px); }
+  .btn-export {
+    padding: 10px 18px;
+    background: transparent;
+    border: 1.5px solid #2a3a5c;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-export:hover { border-color: #4a5568; color: #94a3b8; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    background: #0f1623;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  body.theme-light .right-panel { background: #f5f7fb; }
+
+  .output-card {
+    background: #131c2e;
+    border: 1.5px solid #1e2d4a;
+    border-radius: 10px;
+    padding: 20px;
+  }
+  body.theme-light .output-card {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+  .output-card-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #3b82f6;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1e2d4a;
+  }
+  body.theme-light .output-card-title { border-bottom-color: #e2e8f0; }
+
+  .ff-eq-table {
+    width: 100%; border-collapse: collapse; font-size: 0.85rem;
+  }
+  .ff-eq-table th {
+    background: #0f1a30;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 14px;
+    border: 1px solid #1e2d4a;
+    text-align: left;
+  }
+  body.theme-light .ff-eq-table th {
+    background: #e2e8f0;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+  .ff-eq-table td {
+    border: 1px solid #1e2d4a;
+    padding: 9px 14px;
+    vertical-align: middle;
+  }
+  body.theme-light .ff-eq-table td {
+    border-color: #cbd5e1;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .ff-eq-table .ff-name { color: #94a3b8; font-weight: 600; }
+  .ff-eq-table .input-name { color: #64748b; }
+  .ff-eq-table .eq-value { color: #60a5fa; font-family: 'Courier New', monospace; font-size: 0.88rem; }
+  .ff-eq-table tr:nth-child(even) td { background: #111928; }
+  body.theme-light .ff-eq-table tr:nth-child(even) td { background: #f1f5f9; }
+  body.theme-light .ff-eq-table .ff-name { color: #334155; }
+  body.theme-light .ff-eq-table .input-name { color: #334155; }
+  body.theme-light .ff-eq-table .eq-value { color: #1d4ed8; }
+
+  /* State Vars */
+  .state-vars-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .state-var-label { font-size: 0.8rem; color: #64748b; }
+  .state-var-badge {
+    background: #1e2d4a;
+    border: 1px solid #2a4070;
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-family: monospace;
+    font-size: 0.88rem;
+    color: #93c5fd;
+  }
+
+  /* K-Map */
+  .kmap-grid { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 8px; }
+  .kmap-item { background: #0f1a2e; border: 1px solid #1e2d4a; border-radius: 8px; padding: 14px; min-width: 200px; }
+  body.theme-light .kmap-item { background: #f8fafc; border-color: #cbd5e1; }
+  .kmap-item-title { font-size: 0.75rem; color: #60a5fa; font-family: monospace; margin-bottom: 10px; }
+  .kmap-table { border-collapse: collapse; font-size: 0.82rem; }
+  .kmap-table th, .kmap-table td {
+    border: 1px solid #2a3a5c;
+    padding: 7px 12px;
+    text-align: center;
+    min-width: 36px;
+  }
+  .kmap-table th { background: #141f35; color: #4a6080; font-size: 0.7rem; }
+  body.theme-light .kmap-table th { background: #e2e8f0; color: #334155; }
+  .kmap-table td { color: #e2e8f0; }
+  body.theme-light .kmap-table td { color: #0f172a; }
+  .kmap-table td.highlight { background: #1e3a6e44; color: #60a5fa; font-weight: 700; }
+  body.theme-light .kmap-table td.highlight { background: rgba(96,165,250,0.20); color: #1d4ed8; }
+  .kmap-simplified { margin-top: 8px; font-size: 0.8rem; color: #64748b; }
+  .kmap-simplified span { color: #60a5fa; font-family: monospace; }
+
+  /* Truth Table Output */
+  .truth-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .truth-table th {
+    background: #0f1a30; color: #64748b;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 6px 10px; border: 1px solid #1e2d4a; text-align: center;
+  }
+  body.theme-light .truth-table th {
+    background: #e2e8f0;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+  .truth-table td {
+    border: 1px solid #1e2d4a; padding: 5px 10px; text-align: center;
+    font-family: monospace; font-size: 0.82rem;
+  }
+  .truth-table tr:nth-child(even) td { background: #111928; }
+  .truth-table td.highlight-val { color: #60a5fa; }
+  body.theme-light .truth-table td {
+    border-color: #cbd5e1;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  body.theme-light .truth-table tr:nth-child(even) td { background: #f1f5f9; }
+  body.theme-light .truth-table td.highlight-val { color: #1d4ed8; }
+
+  /* Output equations */
+  .output-eq-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .output-eq-item {
+    display: flex; align-items: center; gap: 12px;
+    background: #0f1a2e; border: 1px solid #1e2d4a;
+    border-radius: 6px; padding: 10px 14px;
+  }
+  body.theme-light .output-eq-item { background: #f8fafc; border-color: #cbd5e1; }
+  .eq-label { color: #94a3b8; font-size: 0.8rem; min-width: 60px; }
+  .eq-expr { color: #60a5fa; font-family: monospace; font-size: 0.9rem; }
+
+  /* Empty State */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 220px; gap: 12px; color: #2a3a5c;
+    text-align: center;
+  }
+  .empty-state .icon { font-size: 2.5rem; }
+  .empty-state p { font-size: 0.85rem; max-width: 240px; line-height: 1.5; }
+
+  .error-msg {
+    background: #2d1a1a;
+    border: 1px solid #7f1d1d;
+    border-radius: 7px;
+    padding: 10px 14px;
+    color: #fca5a5;
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+
+  .output-section-title {
+    font-size: 0.82rem; font-weight: 600; color: #94a3b8; margin-bottom: 10px; margin-top: 6px;
+  }
+
+  .divider { height: 1px; background: #1e2d4a; margin: 12px 0; }
+
+  /* Circuit Diagram */
+  .circuit-svg-wrap {
+    overflow: auto;
+    background: #0a1020;
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 200px;
+  }
+  body.theme-light .circuit-svg-wrap { background: #ffffff; border: 1px solid #e2e8f0; }
+  .circuit-svg-wrap svg {
+    display: block;
+    margin: 0 auto;
+    width: 90%;
+    height: auto;
+  }
+  .circuit-legend {
+    margin-top: 10px;
+    font-size: 0.74rem;
+    color: #4a6080;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .circuit-legend span { display:flex; align-items:center; gap:4px; }
+  .circuit-legend .dot { width:8px;height:8px;border-radius:50%;background:#60a5fa;display:inline-block; }
+  .output5-hint {
+    margin-top: 12px;
+    color: #8fb4d8;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+
+  .output6-circuit-grid { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 10px; }
+  .output6-circuit-item {
+    background: #0a1020;
+    border: 1px solid #1e2d4a;
+    border-radius: 10px;
+    padding: 14px;
+    overflow-x: auto;
+    box-shadow: inset 0 0 0 1px rgba(143, 180, 216, 0.05);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  }
+  body.theme-light .output6-circuit-item { background: #ffffff; border-color: #cbd5e1; }
+
+  /* Settings modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+  }
+  .modal-backdrop.open { display: flex; }
+  body.theme-light .modal-backdrop { background: rgba(15, 23, 42, 0.32); }
+  .modal {
+    width: min(720px, 96vw);
+    max-height: 86vh;
+    overflow: auto;
+    background: #0b1325;
+    border: 1px solid #23314f;
+    border-radius: 12px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+    padding: 18px 18px 14px;
+  }
+  body.theme-light .modal { background: #ffffff; border-color: #cbd5e1; box-shadow: 0 24px 80px rgba(15,23,42,0.18); }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; gap: 12px; margin-bottom: 10px; }
+  .modal-title { font-weight: 800; letter-spacing: 0.06em; font-size: 0.82rem; color: #93c5fd; text-transform: uppercase; }
+  body.theme-light .modal-title { color: #1d4ed8; }
+  .modal-close {
+    background: transparent;
+    border: 1px solid #2a3a5c;
+    color: #94a3b8;
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  body.theme-light .modal-close { border-color: #cbd5e1; color: #334155; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .modal-grid { grid-template-columns: 1fr; } }
+  .modal-card {
+    background: #0a1020;
+    border: 1px solid #1e2d4a;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  body.theme-light .modal-card { background: #f8fafc; border-color: #cbd5e1; }
+  .modal-card h3 { font-size: 0.78rem; margin: 0 0 8px; color: #cbd5e1; }
+  body.theme-light .modal-card h3 { color: #0f172a; }
+  .modal-row { display:flex; align-items:center; justify-content:space-between; gap: 10px; margin: 8px 0; }
+  .modal-row label { font-size: 0.82rem; color: #94a3b8; }
+  body.theme-light .modal-row label { color: #334155; }
+  .modal-row select, .modal-row button {
+    background: #0f1623;
+    color: #e2e8f0;
+    border: 1px solid #2a3a5c;
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  body.theme-light .modal-row select, body.theme-light .modal-row button {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .modal-hint { font-size: 0.78rem; color: #64748b; line-height: 1.5; margin-top: 8px; }
+  .output6-circuit-item.link-highlight {
+    background: linear-gradient(180deg, #10203b 0%, #0d1830 100%);
+    border-color: #60a5fa;
+    box-shadow:
+      0 0 0 2px rgba(96, 165, 250, 0.24),
+      0 0 24px rgba(59, 130, 246, 0.22),
+      inset 0 0 0 1px rgba(147, 197, 253, 0.18);
+    transform: translateY(-1px);
+  }
+  .output6-circuit-item.link-highlight svg { filter: saturate(1.18) brightness(1.12); }
+  .output6-circuit-item.link-highlight .output6-circuit-item-title {
+    color: #dbeafe;
+    text-shadow: 0 0 10px rgba(96, 165, 250, 0.28);
+  }
+  .output6-circuit-item-title {
+    font-size: 0.75rem;
+    color: #93c5fd;
+    font-family: monospace;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .output6-circuit-note {
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: #7c93b8;
+    line-height: 1.7;
+    border-top: 1px dashed #1e2d4a;
+    padding-top: 10px;
+  }
+  svg .circuit-link-target { cursor: pointer; }
+  svg .circuit-link-target:hover { filter: brightness(1.14); }
+  svg .circuit-link-target-active {
+    filter: brightness(1.22) drop-shadow(0 0 8px rgba(96, 165, 250, 0.6));
+  }
+  svg .circuit-link-target-active text { fill: #dbeafe; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a3a5c; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="icon">⚡</div>
+  <h1>Sequential Circuit Design Automation System</h1>
+  <div class="author">
+        ✨1140549 張馨月 🐶
+    </div>
+</div>
+
+<div style="display:flex; flex-direction:column; height:calc(100vh - 60px);">
+  <div class="main-layout" style="flex:1; min-height:0;">
+
+    <!-- LEFT -->
+    <div style="display:flex; flex-direction:column; overflow:hidden;">
+      <div class="left-panel" style="flex:1; min-height:0;">
+
+        <!-- 1. Model Type -->
+        <div class="section-card active-section">
+          <div class="section-label">1. Model Type</div>
+          <div class="radio-group">
+            <div class="radio-option selected" id="opt-mealy" onclick="selectModel('mealy')">
+              <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+              <span class="radio-label">Mealy Model</span>
+            </div>
+            <div class="radio-option" id="opt-moore" onclick="selectModel('moore')">
+              <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+              <span class="radio-label">Moore Model</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Flip-Flop Type -->
+        <div class="section-card active-section">
+          <div class="section-label">2. Flip-Flop Type</div>
+          <div class="radio-group">
+            <div class="radio-option selected" id="opt-jk" onclick="selectFF('jk')">
+              <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+              <span class="radio-label">JK Flip-Flop</span>
+            </div>
+            <div class="radio-option" id="opt-t" onclick="selectFF('t')">
+              <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+              <span class="radio-label">T Flip-Flop</span>
+            </div>
+            <div class="radio-option" id="opt-d" onclick="selectFF('d')">
+              <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+              <span class="radio-label">D Flip-Flop</span>
+            </div>
+            <div class="radio-option" id="opt-sr" onclick="selectFF('sr')">
+              <div class="radio-dot"><div class="radio-dot-inner"></div></div>
+              <span class="radio-label">SR Flip-Flop</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. State Table -->
+        <div class="section-card active-section" style="flex:1;">
+          <div class="section-label">3. State Table Input</div>
+          <div class="var-input-row">
+            <label>Input Variables</label>
+            <input type="text" id="input-vars" value="X" placeholder="e.g. X" />
+          </div>
+          <div class="var-input-row">
+            <label>Output Variables</label>
+            <input type="text" id="output-vars" value="Z" placeholder="e.g. Z" />
+          </div>
+          <div class="output-section-title">State Table</div>
+          <div class="state-table-wrapper">
+            <table class="state-table" id="state-table">
+              <thead>
+                <tr>
+                  <th>Present State</th>
+                  <th>X</th>
+                  <th>Next State</th>
+                  <th>Z</th>
+                  <th style="width:28px;"></th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+          <button class="add-row-btn" onclick="addRow()">+ Add Row</button>
+          <div class="table-btns" style="margin-top:10px;">
+            <button class="btn-secondary" onclick="clearTable()">Clear Table</button>
+            <button class="btn-secondary" onclick="loadExample()">Load Example</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="bottom-bar">
+        <button class="btn-settings">⚙ Settings</button>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-generate" onclick="generate()">GENERATE</button>
+          <button class="btn-export" onclick="exportReport()">⬇ Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel" id="right-panel">
+      <div class="output-card">
+        <div class="empty-state">
+          <div class="icon">⊡</div>
+          <p>Configure your circuit on the left and click <strong>GENERATE</strong> to compute flip-flop equations, K-Maps, and output logic.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settings-backdrop" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-header">
+      <div class="modal-title">Settings</div>
+      <button class="modal-close" id="settings-close">Close</button>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-card">
+        <h3>Interface theme</h3>
+        <div class="modal-row">
+          <label for="setting-theme">Theme</label>
+          <select id="setting-theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light (print-friendly)</option>
+          </select>
+        </div>
+        <div class="modal-hint">Light mode is designed for screenshots and printing.</div>
+      </div>
+
+      <div class="modal-card">
+        <h3>Export diagrams</h3>
+        <div class="modal-row">
+          <label>Output 5</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button id="export-o5-svg">Download SVG</button>
+            <button id="export-o5-png">Download PNG</button>
+          </div>
+        </div>
+        <div class="modal-row">
+          <label>Output 6 (highlighted)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            <button id="export-o6-svg">Download SVG</button>
+            <button id="export-o6-png">Download PNG</button>
+          </div>
+        </div>
+        <div class="modal-hint">If nothing is highlighted in Output 6, the first diagram will be exported.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+let modelType = 'mealy';
+let ffType = 'jk';
+let tableRows = [];
+let lastGenerated = null;
+
+// ===================== SETTINGS =====================
+const DEFAULT_SETTINGS = { theme: 'dark' };
+let settings = { ...DEFAULT_SETTINGS };
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('seq_circuit_settings');
+    if (raw) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  } catch (e) {}
+  // Drop deprecated keys from older versions
+  settings = { theme: (settings.theme === 'light') ? 'light' : 'dark' };
+}
+function saveSettings() {
+  try { localStorage.setItem('seq_circuit_settings', JSON.stringify(settings)); } catch (e) {}
+}
+function applyTheme() {
+  document.body.classList.toggle('theme-light', settings.theme === 'light');
+}
+function openSettings() {
+  const bd = document.getElementById('settings-backdrop');
+  bd.classList.add('open');
+  bd.setAttribute('aria-hidden', 'false');
+}
+function closeSettings() {
+  const bd = document.getElementById('settings-backdrop');
+  bd.classList.remove('open');
+  bd.setAttribute('aria-hidden', 'true');
+}
+function refreshOutputsAfterSettings() {
+  if (lastGenerated) {
+    renderOutput(
+      lastGenerated.stateVarNames,
+      lastGenerated.ffEqs,
+      lastGenerated.outputEqs,
+      lastGenerated.truthTable,
+      lastGenerated.allVars,
+      lastGenerated.numStateBits,
+      lastGenerated.inputVars
+    );
+  }
+}
+
+// ===================== UI HELPERS =====================
+function selectModel(m) {
+  modelType = m;
+  document.getElementById('opt-mealy').className = 'radio-option' + (m==='mealy'?' selected':'');
+  document.getElementById('opt-moore').className = 'radio-option' + (m==='moore'?' selected':'');
+  renderTable();
+}
+function selectFF(f) {
+  ffType = f;
+  document.getElementById('opt-jk').className = 'radio-option' + (f==='jk'?' selected':'');
+  document.getElementById('opt-t').className = 'radio-option' + (f==='t'?' selected':'');
+  document.getElementById('opt-d').className = 'radio-option' + (f==='d'?' selected':'');
+  document.getElementById('opt-sr').className = 'radio-option' + (f==='sr'?' selected':'');
+}
+
+function renderTable() {
+  const inputVars = document.getElementById('input-vars').value.trim().split(/[\s,]+/).filter(Boolean);
+  const outputVars = document.getElementById('output-vars').value.trim().split(/[\s,]+/).filter(Boolean);
+  const isMoore = (modelType === 'moore');
+
+  // Update headers
+  const thead = document.querySelector('#state-table thead tr');
+  thead.innerHTML = '<th>Present State</th>';
+  inputVars.forEach(v => { const th = document.createElement('th'); th.textContent = v; thead.appendChild(th); });
+  const nsth = document.createElement('th'); nsth.textContent = 'Next State'; thead.appendChild(nsth);
+  outputVars.forEach(v => { const th = document.createElement('th'); th.textContent = v; thead.appendChild(th); });
+  const deleteth = document.createElement('th'); deleteth.style.width = '28px'; thead.appendChild(deleteth);
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+
+  // Pre-compute PS groups for Moore merging
+  // psGroupFirst[psKey] = index of first occurrence in tableRows
+  const psGroupFirst = {};
+  const psGroupSize = {};
+  tableRows.forEach((row, ri) => {
+    const key = row.ps || '__empty__' + ri;
+    if (psGroupFirst[key] === undefined) {
+      psGroupFirst[key] = ri;
+      psGroupSize[key] = 0;
+    }
+    psGroupSize[key]++;
+  });
+
+  tableRows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    const psKey = row.ps || '__empty__' + ri;
+    const isFirstOfGroup = (psGroupFirst[psKey] === ri);
+    const groupSize = psGroupSize[psKey] || 1;
+
+    // Present state
+    let td = document.createElement('td');
+    let inp = document.createElement('input');
+    inp.value = row.ps || '';
+    inp.oninput = e => { tableRows[ri].ps = e.target.value; renderTable(); };
+    td.appendChild(inp); tr.appendChild(td);
+
+    // Input vars
+    inputVars.forEach((v, vi) => {
+      td = document.createElement('td');
+      inp = document.createElement('input');
+      inp.value = (row.inputs && row.inputs[vi] !== undefined) ? row.inputs[vi] : '';
+      inp.oninput = e => { if (!tableRows[ri].inputs) tableRows[ri].inputs=[]; tableRows[ri].inputs[vi]=e.target.value; };
+      td.appendChild(inp); tr.appendChild(td);
+    });
+
+    // Next state
+    td = document.createElement('td');
+    inp = document.createElement('input');
+    inp.value = row.ns || '';
+    inp.oninput = e => { tableRows[ri].ns = e.target.value; };
+    td.appendChild(inp); tr.appendChild(td);
+
+    // Output vars
+    outputVars.forEach((v, vi) => {
+      if (isMoore) {
+        // Only render for first row of each PS group
+        if (isFirstOfGroup) {
+          td = document.createElement('td');
+          td.rowSpan = groupSize;
+          td.style.verticalAlign = 'middle';
+          td.style.background = '#111928';
+          inp = document.createElement('input');
+          const firstIdx = psGroupFirst[psKey];
+          inp.value = (tableRows[firstIdx].outputs && tableRows[firstIdx].outputs[vi] !== undefined)
+            ? tableRows[firstIdx].outputs[vi] : '';
+          inp.style.textAlign = 'center';
+          inp.oninput = e => {
+            // Sync value to all rows with same PS
+            tableRows.forEach((r, idx) => {
+              if ((r.ps || '') === (tableRows[psGroupFirst[psKey]].ps || '')) {
+                if (!tableRows[idx].outputs) tableRows[idx].outputs = [];
+                tableRows[idx].outputs[vi] = e.target.value;
+              }
+            });
+          };
+          td.appendChild(inp); tr.appendChild(td);
+        }
+        // Non-first rows: skip (covered by rowspan)
+      } else {
+        td = document.createElement('td');
+        inp = document.createElement('input');
+        inp.value = (row.outputs && row.outputs[vi] !== undefined) ? row.outputs[vi] : '';
+        inp.oninput = e => { if (!tableRows[ri].outputs) tableRows[ri].outputs=[]; tableRows[ri].outputs[vi]=e.target.value; };
+        td.appendChild(inp); tr.appendChild(td);
+      }
+    });
+
+    // Delete button
+    td = document.createElement('td');
+    const delBtn = document.createElement('button');
+    delBtn.textContent = '×';
+    delBtn.style.cssText = 'background:none;border:none;color:#4a5568;cursor:pointer;font-size:1rem;padding:2px 5px;';
+    delBtn.onmouseover = () => delBtn.style.color='#ef4444';
+    delBtn.onmouseout = () => delBtn.style.color='#4a5568';
+    delBtn.onclick = () => { tableRows.splice(ri,1); renderTable(); };
+    td.appendChild(delBtn); tr.appendChild(td);
+
+    tbody.appendChild(tr);
+  });
+}
+
+function addRow() {
+  tableRows.push({ ps: '', inputs: [], ns: '', outputs: [] });
+  renderTable();
+}
+
+function clearTable() {
+  tableRows = [];
+  renderTable();
+}
+
+function loadExample() {
+  document.getElementById('input-vars').value = 'X';
+  document.getElementById('output-vars').value = 'Z';
+  tableRows = [
+    { ps:'A', inputs:['0'], ns:'C', outputs:['1'] },
+    { ps:'A', inputs:['1'], ns:'B', outputs:['1'] },
+    { ps:'B', inputs:['0'], ns:'D', outputs:['1'] },
+    { ps:'B', inputs:['1'], ns:'A', outputs:['1'] },
+    { ps:'C', inputs:['0'], ns:'A', outputs:['0'] },
+    { ps:'C', inputs:['1'], ns:'D', outputs:['0'] },
+    { ps:'D', inputs:['0'], ns:'B', outputs:['0'] },
+    { ps:'D', inputs:['1'], ns:'A', outputs:['0'] },
+  ];
+  renderTable();
+}
+
+function normalizeRowArraySizes() {
+  const inputVars = document.getElementById('input-vars').value.trim().split(/[\s,]+/).filter(Boolean);
+  const outputVars = document.getElementById('output-vars').value.trim().split(/[\s,]+/).filter(Boolean);
+  tableRows.forEach(r => {
+    if (!Array.isArray(r.inputs)) r.inputs = [];
+    if (!Array.isArray(r.outputs)) r.outputs = [];
+    // keep old values, but ensure length matches current variable count
+    r.inputs.length = inputVars.length;
+    r.outputs.length = outputVars.length;
+    for (let i = 0; i < inputVars.length; i++) if (r.inputs[i] === undefined) r.inputs[i] = '';
+    for (let i = 0; i < outputVars.length; i++) if (r.outputs[i] === undefined) r.outputs[i] = '';
+  });
+}
+
+// ===================== LOGIC ENGINE =====================
+
+const GROUP_COLORS = ['#fbbf24','#60a5fa','#34d399','#f472b6','#a78bfa','#fb923c','#38bdf8','#f87171'];
+
+function stateToCode(states, s) {
+  const idx = states.indexOf(s);
+  if (idx < 0) return null;
+  const bits = Math.ceil(Math.log2(states.length)) || 1;
+  return idx.toString(2).padStart(bits, '0');
+}
+
+// ---- Quine-McCluskey (full, supports edge-wrapping via binary patterns) ----
+function boolMin(minterms, dontcares, vars) {
+  const n = vars.length;
+  const total = 1 << n;
+
+  if (minterms.length === 0) return { expr: '0', terms: [] };
+  const allSet = new Set([...minterms, ...dontcares]);
+  if (allSet.size === total && minterms.length === total) return { expr: '1', terms: [Array(n).fill('-')] };
+
+  function toBin(m) { return m.toString(2).padStart(n,'0').split(''); }
+
+  // combine: '-' matches '-' only, else must match; returns null if >1 diff or dash conflicts
+  function combine(a, b) {
+    let diff = 0, res = [];
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] === b[i]) { res.push(a[i]); }
+      else if (a[i] === '-' || b[i] === '-') { return null; } // can't merge if existing dashes differ
+      else { diff++; res.push('-'); }
+    }
+    return diff === 1 ? res : null;
+  }
+
+  function patternMatches(term, mIdx) {
+    const bits = toBin(mIdx);
+    for (let i = 0; i < n; i++) {
+      if (term[i] !== '-' && term[i] !== bits[i]) return false;
+    }
+    return true;
+  }
+
+  // Build initial implicants from all terms (minterms + dontcares)
+  let implicants = [...allSet].map(m => ({
+    minterms: [m], term: toBin(m), used: false
+  }));
+
+  let allPrimes = [];
+  let changed = true;
+
+  while (changed) {
+    changed = false;
+    const nextMap = new Map();
+
+    for (let i = 0; i < implicants.length; i++) {
+      for (let j = i + 1; j < implicants.length; j++) {
+        const a = implicants[i], b = implicants[j];
+        const comb = combine(a.term, b.term);
+        if (comb) {
+          a.used = true; b.used = true;
+          const key = comb.join('');
+          if (nextMap.has(key)) {
+            const ex = nextMap.get(key);
+            ex.minterms = [...new Set([...ex.minterms, ...a.minterms, ...b.minterms])];
+          } else {
+            nextMap.set(key, {
+              minterms: [...new Set([...a.minterms, ...b.minterms])],
+              term: comb, used: false
+            });
+          }
+          changed = true;
+        }
+      }
+    }
+
+    // Collect prime implicants (not used in any combination)
+    allPrimes.push(...implicants.filter(imp => !imp.used));
+    implicants = [...nextMap.values()];
+  }
+  allPrimes.push(...implicants);
+
+  // Deduplicate by pattern
+  const primeMap = new Map();
+  allPrimes.forEach(p => {
+    const key = p.term.join('');
+    if (primeMap.has(key)) {
+      primeMap.get(key).minterms = [...new Set([...primeMap.get(key).minterms, ...p.minterms])];
+    } else {
+      primeMap.set(key, { term: p.term.slice(), minterms: [...p.minterms] });
+    }
+  });
+  const primes = [...primeMap.values()];
+
+  // Only candidates that cover at least one actual minterm
+  const candidates = primes.filter(p => p.minterms.some(m => minterms.includes(m)));
+
+  // Essential PI extraction
+  let remaining = new Set(minterms);
+  const selected = [];
+  const chosenKeys = new Set();
+
+  let progress = true;
+  while (progress && remaining.size > 0) {
+    progress = false;
+    for (const m of remaining) {
+      const covering = candidates.filter(p => !chosenKeys.has(p.term.join('')) && p.minterms.includes(m));
+      if (covering.length === 1) {
+        const pi = covering[0];
+        selected.push(pi);
+        chosenKeys.add(pi.term.join(''));
+        pi.minterms.forEach(mm => remaining.delete(mm));
+        progress = true;
+        break;
+      }
+    }
+  }
+
+  // Greedy cover for remaining
+  while (remaining.size > 0) {
+    let best = null, bestCount = -1;
+    for (const p of candidates) {
+      if (chosenKeys.has(p.term.join(''))) continue;
+      const cnt = p.minterms.filter(m => remaining.has(m)).length;
+      if (cnt > bestCount) { bestCount = cnt; best = p; }
+    }
+    if (!best || bestCount === 0) break;
+    selected.push(best);
+    chosenKeys.add(best.term.join(''));
+    best.minterms.forEach(m => remaining.delete(m));
+  }
+
+  function termToExpr(term) {
+    const parts = [];
+    term.forEach((bit, i) => {
+      if (bit === '0') parts.push(vars[i] + "'");
+      else if (bit === '1') parts.push(vars[i]);
+    });
+    return parts.length === 0 ? '1' : parts.join(' · ');
+  }
+
+  if (selected.length === 0) return { expr: '0', terms: [] };
+  return {
+    expr: selected.map(s => termToExpr(s.term)).join(' + '),
+    terms: selected.map(s => s.term.slice())
+  };
+}
+
+function formatEq(name, expr) { return `${name} = ${expr}`; }
+
+function exprFromTermsSOP(terms, vars) {
+  if (!terms || terms.length === 0) return '0';
+  function termToText(term) {
+    const parts = [];
+    term.forEach((bit, i) => {
+      if (bit === '0') parts.push(vars[i] + "'");
+      else if (bit === '1') parts.push(vars[i]);
+    });
+    return parts.length === 0 ? '1' : parts.join(' · ');
+  }
+  return terms.map(t => termToText(t)).join(' + ');
+}
+
+function exprFromMintermsPOS(minterms, dontcares, vars) {
+  const n = vars.length;
+  const total = 1 << n;
+  const ones = new Set(minterms || []);
+  const dcs = new Set(dontcares || []);
+  const zeros = [];
+  for (let i = 0; i < total; i++) {
+    if (ones.has(i) || dcs.has(i)) continue;
+    zeros.push(i);
+  }
+  // F' SOP minimization from zeros (+ keep dontcares)
+  const r = boolMin(zeros, [...dcs], vars);
+  const t = r.terms || [];
+  if (t.length === 0) return '1'; // F' = 0 => F = 1
+  if (t.length === 1 && t[0].every(b => b === '-')) return '0'; // F' = 1 => F = 0
+
+  function termToClause(term) {
+    const parts = [];
+    term.forEach((bit, i) => {
+      // De Morgan: (A·B·C)' = (A' + B' + C')
+      if (bit === '0') parts.push(vars[i]);       // literal in F' is vars[i]' -> invert => vars[i]
+      else if (bit === '1') parts.push(vars[i] + "'"); // literal in F' is vars[i] -> invert => vars[i]'
+    });
+    if (parts.length === 0) return '(0)'; // should not happen here, but safe
+    return '(' + parts.join(' + ') + ')';
+  }
+
+  return t.map(tt => termToClause(tt)).join(' · ');
+}
+
+function formatEqColored(name, terms, vars, meta) {
+  const mode = (settings && settings.eqFormat) ? settings.eqFormat : 'sop';
+  if (mode === 'pos' && meta && (meta.minterms || meta.dontcares)) {
+    const expr = exprFromMintermsPOS(meta.minterms || [], meta.dontcares || [], vars);
+    const exprHtml = (expr === '0' || expr === '1') ? `<span style="color:#64748b">${expr}</span>` : expr;
+    return `${name} = ${exprHtml}`;
+  }
+  const expr = exprFromTermsSOP(terms, vars);
+  const exprHtml = (expr === '0' || expr === '1') ? `<span style="color:#64748b">${expr}</span>` : expr;
+  return `${name} = ${exprHtml}`;
+}
+
+function eqSummaryText(eq, allVars) {
+  const mode = (settings && settings.eqFormat) ? settings.eqFormat : 'sop';
+  if (mode === 'pos' && (eq.minterms || eq.dontcares)) {
+    return `${eq.name} = ${exprFromMintermsPOS(eq.minterms || [], eq.dontcares || [], allVars)}`;
+  }
+  return `${eq.name} = ${exprFromTermsSOP(eq.terms || [], allVars)}`;
+}
+
+function graySeq(bits) {
+  const size = 1 << bits;
+  const seq = [];
+  for (let i = 0; i < size; i++) seq.push(i ^ (i >> 1));
+  return seq;
+}
+
+function generate() {
+  const inputVars = document.getElementById('input-vars').value.trim().split(/[\s,]+/).filter(Boolean);
+  const outputVars = document.getElementById('output-vars').value.trim().split(/[\s,]+/).filter(Boolean);
+
+  if (tableRows.length === 0) { showError('Please add rows to the state table first.'); return; }
+
+  // Collect states from PS column only (in order of appearance)
+  const allStates = [];
+  tableRows.forEach(r => { if (r.ps && !allStates.includes(r.ps)) allStates.push(r.ps); });
+  allStates.sort();
+
+  const numStateBits = Math.ceil(Math.log2(allStates.length)) || 1;
+  const stateVarNames = [];
+  for (let i = numStateBits - 1; i >= 0; i--) stateVarNames.push('Q' + i);
+
+  const allVars = [...stateVarNames, ...inputVars];
+  const numVars = allVars.length;
+  const numRows = 1 << numVars;
+
+  function stateCode(s) {
+    const idx = allStates.indexOf(s);
+    return idx < 0 ? null : idx.toString(2).padStart(numStateBits, '0');
+  }
+
+  // Build encoded truth table
+  const truthTable = [];
+  for (let i = 0; i < numRows; i++) {
+    const bits = i.toString(2).padStart(numVars, '0').split('');
+    const stateBits = bits.slice(0, numStateBits).join('');
+    const inputBits = bits.slice(numStateBits);
+    const stateIdx = parseInt(stateBits, 2);
+
+    if (stateIdx >= allStates.length) {
+      truthTable.push({ bits, stateBits, inputBits, ns: null, nsCode: null, outputs: null, dc: true });
+      continue;
+    }
+    const ps = allStates[stateIdx];
+    const matchRow = tableRows.find(r => {
+      if (r.ps !== ps) return false;
+      return inputBits.every((b, bi) => r.inputs[bi] === b);
+    });
+    if (!matchRow) {
+      truthTable.push({ bits, stateBits, inputBits, ns: null, nsCode: null, outputs: null, dc: true });
+    } else {
+      const nsCode = stateCode(matchRow.ns);
+      truthTable.push({ bits, stateBits, inputBits, ns: matchRow.ns, nsCode, outputs: matchRow.outputs || [], dc: false });
+    }
+  }
+
+  // Compute FF input equations for each state bit
+  const ffInputEquations = [];
+
+  for (let bit = 0; bit < numStateBits; bit++) {
+    const varName = stateVarNames[numStateBits - 1 - bit]; // Q1, Q0...
+    const bitIdx = numStateBits - 1 - bit; // index in stateBits string
+
+    if (ffType === 'jk') {
+      const jMinterms = [], jDontcare = [];
+      const kMinterms = [], kDontcare = [];
+      truthTable.forEach((row, ri) => {
+        if (row.dc || row.nsCode == null) { jDontcare.push(ri); kDontcare.push(ri); return; }
+        const qBit = parseInt(row.stateBits[bitIdx]);
+        const nsBit = parseInt(row.nsCode[bitIdx]);
+        if (qBit === 0) {
+          if (nsBit === 1) jMinterms.push(ri); // J=1
+          kDontcare.push(ri);  // K=X when Q=0
+        } else {
+          if (nsBit === 0) kMinterms.push(ri); // K=1
+          jDontcare.push(ri);  // J=X when Q=1
+        }
+      });
+      const jr = boolMin(jMinterms, jDontcare, allVars);
+      const kr = boolMin(kMinterms, kDontcare, allVars);
+      ffInputEquations.push({ ff: varName, name: 'J'+bit, eq: formatEq('J'+bit, jr.expr), terms: jr.terms, minterms: jMinterms, dontcares: jDontcare, type:'J', bit });
+      ffInputEquations.push({ ff: varName, name: 'K'+bit, eq: formatEq('K'+bit, kr.expr), terms: kr.terms, minterms: kMinterms, dontcares: kDontcare, type:'K', bit });
+
+    } else if (ffType === 't') {
+      const tMinterms = [], tDontcare = [];
+      truthTable.forEach((row, ri) => {
+        if (row.dc || row.nsCode == null) { tDontcare.push(ri); return; }
+        const qBit = parseInt(row.stateBits[bitIdx]);
+        const nsBit = parseInt(row.nsCode[bitIdx]);
+        if (qBit !== nsBit) tMinterms.push(ri);
+      });
+      const tr = boolMin(tMinterms, tDontcare, allVars);
+      ffInputEquations.push({ ff: varName, name: 'T'+bit, eq: formatEq('T'+bit, tr.expr), terms: tr.terms, minterms: tMinterms, dontcares: tDontcare, type:'T', bit });
+
+    } else if (ffType === 'd') { // D flip-flop: D = Qnext
+      const dMinterms = [], dDontcare = [];
+      truthTable.forEach((row, ri) => {
+        if (row.dc || row.nsCode == null) { dDontcare.push(ri); return; }
+        const nsBit = parseInt(row.nsCode[bitIdx]);
+        if (nsBit === 1) dMinterms.push(ri);
+      });
+      const dr = boolMin(dMinterms, dDontcare, allVars);
+      ffInputEquations.push({ ff: varName, name: 'D'+bit, eq: formatEq('D'+bit, dr.expr), terms: dr.terms, minterms: dMinterms, dontcares: dDontcare, type:'D', bit });
+
+    } else if (ffType === 'sr') {
+      // SR excitation: Q=0->0: S=0,R=X | Q=0->1: S=1,R=0 | Q=1->0: S=0,R=1 | Q=1->1: S=X,R=0
+      const sMinterms = [], sDontcare = [];
+      const rMinterms = [], rDontcare = [];
+      truthTable.forEach((row, ri) => {
+        if (row.dc || row.nsCode == null) { sDontcare.push(ri); rDontcare.push(ri); return; }
+        const qBit = parseInt(row.stateBits[bitIdx]);
+        const nsBit = parseInt(row.nsCode[bitIdx]);
+        if (qBit === 0 && nsBit === 0) { rDontcare.push(ri); }
+        else if (qBit === 0 && nsBit === 1) { sMinterms.push(ri); }
+        else if (qBit === 1 && nsBit === 0) { rMinterms.push(ri); }
+        else { sDontcare.push(ri); } // Q=1->1: S=X, R=0
+      });
+      const sr = boolMin(sMinterms, sDontcare, allVars);
+      const rr = boolMin(rMinterms, rDontcare, allVars);
+      ffInputEquations.push({ ff: varName, name: 'S'+bit, eq: formatEq('S'+bit, sr.expr), terms: sr.terms, minterms: sMinterms, dontcares: sDontcare, type:'S', bit });
+      ffInputEquations.push({ ff: varName, name: 'R'+bit, eq: formatEq('R'+bit, rr.expr), terms: rr.terms, minterms: rMinterms, dontcares: rDontcare, type:'R', bit });
+    }
+  }
+
+  // Output equations
+  const outputEquations = [];
+  outputVars.forEach((ov, oi) => {
+    const minterms = [], dontcares = [];
+    truthTable.forEach((row, ri) => {
+      if (row.dc || row.outputs == null) { dontcares.push(ri); return; }
+      const val = row.outputs[oi];
+      if (val === '1') minterms.push(ri);
+      else if (val === undefined || val === '') dontcares.push(ri);
+    });
+    const res = boolMin(minterms, dontcares, allVars);
+    outputEquations.push({ name: ov, eq: formatEq(ov, res.expr), terms: res.terms, minterms, dontcares });
+  });
+
+  lastGenerated = {
+    stateVarNames,
+    ffEqs: ffInputEquations,
+    outputEqs: outputEquations,
+    truthTable,
+    allVars,
+    numStateBits,
+    inputVars
+  };
+
+  renderOutput(stateVarNames, ffInputEquations, outputEquations, truthTable, allVars, numStateBits, inputVars);
+}
+
+// ===================== CIRCUIT DIAGRAM =====================
+function buildCircuitSVG(ffEqs, outputEqs, allVars, stateVarNames, inputVars) {
+
+  // ---- Colors ----
+  const SIG_COLOR  = '#c8d8f0';
+  const GATE_FILL  = '#1a2540';
+  const GATE_STR   = '#8fb4d8';
+  const WIRE_COLOR = '#8fb4d8';
+  const FF_FILL    = '#162035';
+  const FF_STR     = '#4a80c4';
+  const FF_TXT     = '#c8d8f0';
+
+  const UNIT = 1;
+  function sn(v) { return Math.round(v / UNIT) * UNIT; }
+
+  const NOT_W = 24, NOT_H = 18;
+  const FF_W  = 104, FF_H = 142;
+  const STUB  = 18; // length of short pin stub lines
+  const GATE_STUB = 30;      // minimum straight "lead-out" segment before ANY gate input pin
+  const GATE_STUB_STEP = 24; // extra stagger per input pin so parallel wires don't bunch up
+
+  // Spacing for the state-variable feedback "drop columns" (the vertical bus
+  // lines that carry Q / Q' back to the left so gates can tap them). Generous
+  // so columns never crowd into each other or into the gate area.
+  const DROP_COL_GAP  = 66; // horizontal gap between adjacent drop columns
+  const DROP_EXIT_GAP = 60; // horizontal gap between adjacent FF "exit" stubs
+  const DROP_LOOP_GAP = 56; // vertical gap between adjacent loop-around rows
+  const DROP_MARGIN   = 48; // margin before the first drop column / after the last
+  const JUNCTION_R    = 4;  // radius of the solid "tap/branch" dot drawn at every wire fork
+  const WIRE_STROKE   = 1.6;
+  const WIRE_ATTRS    = `stroke="${WIRE_COLOR}" stroke-width="${WIRE_STROKE}" stroke-linecap="butt" stroke-linejoin="miter"`;
+
+  const wireSegments = [];
+  function registerWireSegment(x1, y1, x2, y2) {
+    x1 = sn(x1); y1 = sn(y1); x2 = sn(x2); y2 = sn(y2);
+    if (x1 === x2 && y1 === y2) return;
+    if (x1 === x2 && y1 > y2) [y1, y2] = [y2, y1];
+    if (y1 === y2 && x1 > x2) [x1, x2] = [x2, x1];
+    wireSegments.push({ x1, y1, x2, y2 });
+  }
+  function wireLine(x1, y1, x2, y2, attrs = WIRE_ATTRS) {
+    x1 = sn(x1); y1 = sn(y1); x2 = sn(x2); y2 = sn(y2);
+    registerWireSegment(x1, y1, x2, y2);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${attrs}/>`;
+  }
+  function wirePolyline(points, attrs = WIRE_ATTRS) {
+    const pts = points.map(([x, y]) => [sn(x), sn(y)]);
+    for (let i = 1; i < pts.length; i++) {
+      registerWireSegment(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1]);
+    }
+    return `<polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" fill="none" ${attrs}/>`;
+  }
+  function H(x1,y,x2){ y=sn(y); return wireLine(x1, y, x2, y); }
+  function V(x,y1,y2){ x=sn(x); return wireLine(x, y1, x, y2); }
+  // Solid dot marking a wire fork/tap — drawn at every point where one signal
+  // branches off to feed two or more destinations (mirrors the classic X / X'
+  // textbook notation for a branching wire).
+  function dot(x,y){ return `<circle cx="${sn(x)}" cy="${sn(y)}" r="${JUNCTION_R}" fill="${SIG_COLOR}"/>`; }
+  function renderAutoDots() {
+    const candidateKeys = new Set();
+    wireSegments.forEach(seg => {
+      candidateKeys.add(`${seg.x1},${seg.y1}`);
+      candidateKeys.add(`${seg.x2},${seg.y2}`);
+    });
+    function directionsAt(seg, x, y) {
+      if (seg.x1 === seg.x2) {
+        if (x !== seg.x1 || y < seg.y1 || y > seg.y2) return [];
+        if (y === seg.y1 && y === seg.y2) return [];
+        if (y === seg.y1) return ['S'];
+        if (y === seg.y2) return ['N'];
+        return ['N', 'S'];
+      }
+      if (y !== seg.y1 || x < seg.x1 || x > seg.x2) return [];
+      if (x === seg.x1 && x === seg.x2) return [];
+      if (x === seg.x1) return ['E'];
+      if (x === seg.x2) return ['W'];
+      return ['E', 'W'];
+    }
+    let dots = '';
+    candidateKeys.forEach(key => {
+      const [x, y] = key.split(',').map(Number);
+      const dirs = new Set();
+      wireSegments.forEach(seg => directionsAt(seg, x, y).forEach(d => dirs.add(d)));
+      if (dirs.size >= 3) dots += dot(x, y);
+    });
+    return dots;
+  }
+
+  // =========================================================
+  // STEP A: layout for X (and other input vars) — fixed X positions.
+  // =========================================================
+  const X_LABEL = 18;
+  const X_BUS   = 62;
+  const X_NOT   = 134;
+  const X_NOT_OUT = X_NOT + NOT_W + 30;
+
+  const SIG_ROW_H = 76;
+  const sigY = {};
+  inputVars.forEach((s,i) => { sigY[s] = sn(60 + i*SIG_ROW_H); });
+
+  let wWires='', wGates='', wFFs='', wLabels='';
+
+  // Registry of fixed connection points, filled in as we lay out each element.
+  const notOutPoint = {};   // inputVar sig -> {x,y} of NOT-gate output (the X' point)
+  const ffPinInPoint = {};  // eq.name (e.g. 'J1') -> {x,y} fixed pin point on FF
+  const ffQPoint = {};      // sv -> {x,y} Q output point
+  const ffQbPoint = {};     // sv -> {x,y} Q' output point
+
+  // =========================================================
+  // STEP B: FF block Y-layout (X position decided later, once drop-column count is known).
+  // =========================================================
+  const FF_GAP = 84;
+  const ffCount = stateVarNames.length;
+  const ffBlockY = {};
+  stateVarNames.forEach((sv,i) => { ffBlockY[sv] = sn(60 + i*(FF_H+FF_GAP)); });
+
+  // Precompute each FF's pin rows now (doesn't depend on X), so Pass 1 can use them.
+  const ffPinRows = {}; // sv -> { n, qY, qbY, eqsHere }
+  stateVarNames.forEach(sv => {
+    const by = ffBlockY[sv];
+    const eqsHere = ffEqs.filter(e => e.ff === sv);
+    const qY  = by + FF_H*0.32;
+    const qbY = by + FF_H*0.68;
+    ffPinRows[sv] = { n: eqsHere.length, qY, qbY, eqsHere };
+  });
+
+  function connect(srcPoint, dstPoint, bendX) {
+    if (srcPoint.y === dstPoint.y) {
+      wWires += H(srcPoint.x, srcPoint.y, dstPoint.x);
+    } else {
+      const bx = bendX !== undefined ? sn(bendX) : sn((srcPoint.x + dstPoint.x)/2);
+      wWires += wirePolyline([[srcPoint.x, srcPoint.y], [bx, srcPoint.y], [bx, dstPoint.y], [dstPoint.x, dstPoint.y]]);
+    }
+  }
+
+  // Vertical-first connector: bends DOWN/UP immediately at the source point (drawing a
+  // tap dot there), then travels horizontally at the destination's row. Used when the
+  // source sits on the raw input bus (left of the NOT-gate column) — bending immediately
+  // avoids the wire ever overlapping the NOT gate that sits between the bus and the gate
+  // area on that same row. The horizontal "clear" leg always travels at a Y that is
+  // guaranteed outside every NOT gate's vertical band, never just borrowing the
+  // destination row (which can itself fall inside a NOT gate's band).
+  function isInsideAnyNotGateBand(y) {
+    return inputVars.some(s => Math.abs(y - sigY[s]) < NOT_H/2 + 4);
+  }
+  function connectVerticalFirst(srcPoint, dstPoint) {
+    const sx = sn(srcPoint.x), sy = sn(srcPoint.y), dy = sn(dstPoint.y), dx = sn(dstPoint.x);
+    if (sx >= X_NOT_OUT) {
+      // Source is already clear of the NOT-gate column — a same-row connection is safe.
+      if (sy === dy) { wWires += H(sx, sy, dx); return; }
+      wWires += wirePolyline([[sx, sy], [sx, dy], [dx, dy]]);
+      return;
+    }
+    // Source sits on the raw bus, to the LEFT of the NOT-gate column: always detour
+    // around every NOT gate's row band before heading to the destination row.
+    const clearY = isInsideAnyNotGateBand(dy) ? sn(dy + NOT_H/2 + 14) : dy;
+    wWires += wirePolyline([[sx, sy], [sx, clearY], [X_NOT_OUT, clearY], [X_NOT_OUT, dy], [dx, dy]]);
+  }
+
+  // Parse a single SOP (sum-of-products) term list into a gate tree.
+  function parseSOP(terms, varNames) {
+    if (!terms || terms.length === 0) return { type:'CONST', val:0 };
+    const andNodes = terms.map(term => {
+      const lits = [];
+      term.forEach((bit, i) => {
+        if (bit === '1') lits.push({ type:'WIRE', sig: varNames[i] });
+        else if (bit === '0') lits.push({ type:'NOT', sig: varNames[i] });
+      });
+      if (lits.length === 0) return { type:'CONST', val:1 };
+      if (lits.length === 1) return lits[0];
+      return { type:'AND', inputs: lits };
+    });
+    if (andNodes.length === 1) return andNodes[0];
+    return { type:'OR', inputs: andNodes };
+  }
+
+  const PIN_SPACING_MIN = 18; // minimum vertical gap between adjacent input pins on any gate
+  function planAndGate(cy, count) {
+    const h = Math.max(34, (count-1) * PIN_SPACING_MIN + 14);
+    const pins = [];
+    for (let i=0;i<count;i++){
+      const py = count===1 ? cy : sn(cy - h/2 + 7 + i*(h-14)/(count-1));
+      pins.push(py);
+    }
+    return pins;
+  }
+  function planOrGate(cy, count) {
+    const h = Math.max(38, (count-1) * PIN_SPACING_MIN + 18);
+    const pins = [];
+    for (let i=0;i<count;i++){
+      const py = count===1 ? cy : sn(cy - h/2 + 9 + i*(h-18)/(count-1));
+      pins.push(py);
+    }
+    return pins;
+  }
+
+  // FF input-pin target rows (mirrors what STEP B will eventually draw at its final X).
+  // We only need the Y here; X is resolved later.
+  stateVarNames.forEach(sv => {
+    const { n, qY, qbY, eqsHere } = ffPinRows[sv];
+    eqsHere.forEach((eq, pi) => {
+      const py = n === 1 ? ffBlockY[sv] + FF_H/2 : (pi === 0 ? qY : qbY);
+      ffPinInPoint[eq.name] = { y: py }; // x filled in once X_FF is finalized
+    });
+    ffQPoint[sv]  = { y: qY };
+    ffQbPoint[sv] = { y: qbY };
+  });
+
+  // Output-equation rows, placed below all FF blocks AND below the state-feedback
+  // "loop-around" band (each state var can need at most 2 drop columns — itself and
+  // its complement — so reserving space for 2*ffCount loop rows up front is always
+  // enough; this avoids a circular dependency where output-row Y depends on the
+  // drop-column count, which itself depends on output-row Y via Pass 1 below).
+  const maxPossibleDropCols = ffCount * 2;
+  const reservedLoopBandH = maxPossibleDropCols > 0 ? (maxPossibleDropCols-1) * DROP_LOOP_GAP : 0;
+  const OUTEQ_TOP = sn(60 + ffCount*(FF_H+FF_GAP)) + 30 + reservedLoopBandH + 40;
+  const outEqPoint = {};
+  outputEqs.forEach((eq, i) => {
+    outEqPoint[eq.name] = { y: OUTEQ_TOP + i*60 }; // x filled in later
+  });
+
+  const allEqs = [...ffEqs, ...outputEqs];
+
+  // =========================================================
+  // GLOBAL AND-ROW ALLOCATION: rather than spreading each equation's OR-terms
+  // around its own targetY independently (which can collide with a neighboring
+  // equation's AND gates when two FF input pins sit close together — e.g. S1/R1
+  // on the same FF), every AND gate needed by every equation is collected first
+  // and assigned a Y from ONE shared, strictly-increasing sequence. This makes
+  // it impossible for any two AND gates to overlap or crowd together, no matter
+  // how many terms an equation has or how close two equations' target rows are.
+  // The sequence is built by visiting equations top-to-bottom (by targetY) and,
+  // within each equation, placing its terms centered around that equation's own
+  // target row — but every placement is clamped to never go above the previous
+  // gate's reserved slot, guaranteeing monotonic, non-overlapping rows.
+  // =========================================================
+  const AND_ROW_GAP = 72; // minimum center-to-center spacing between any two AND gates (small fan-in case)
+  const ROW_MARGIN  = 24; // minimum clear vertical gap between two adjacent gate bodies' edges
+  function andGateHalfH(count) { return Math.max(34, (count-1) * PIN_SPACING_MIN + 14) / 2; }
+
+  const andGateY = {};     // `${eq.name}#${termIndex}` -> assigned cy for that AND gate (OR-branch terms)
+  const singleAndY = {};   // eq.name -> assigned cy for a standalone (non-OR) AND equation
+  {
+    const eqsWithTerms = allEqs
+      .filter(eq => eq.terms && eq.terms.length > 0)
+      .map(eq => {
+        const isFFInput = ffPinInPoint[eq.name] !== undefined;
+        const targetPoint = isFFInput ? ffPinInPoint[eq.name] : outEqPoint[eq.name];
+        return { eq, targetY: targetPoint ? targetPoint.y : null, tree: parseSOP(eq.terms, allVars) };
+      })
+      .filter(e => e.targetY !== null && (e.tree.type === 'OR' || e.tree.type === 'AND'))
+      .sort((a,b) => a.targetY - b.targetY);
+
+    let cursorY = -Infinity;
+    let cursorHalfH = 0; // half-height of the last-placed gate, for edge-to-edge clamping
+    eqsWithTerms.forEach(({ eq, targetY, tree }) => {
+      if (tree.type === 'AND') {
+        // Standalone AND equation (no OR) — still occupies one slot in the same
+        // global sequence, so it can never crowd against a neighboring equation's
+        // AND gate(s) either (e.g. a single-term R input sitting right next to a
+        // multi-term S input on the same flip-flop).
+        const halfH = andGateHalfH(tree.inputs.length);
+        const minGap = Math.max(AND_ROW_GAP, cursorHalfH + halfH + ROW_MARGIN);
+        const cy = sn(Math.max(targetY, cursorY + minGap));
+        singleAndY[eq.name] = cy;
+        cursorY = cy; cursorHalfH = halfH;
+        return;
+      }
+      const n = tree.inputs.length;
+      // Ideal (unclamped) centers: symmetric around this equation's own target row.
+      const idealCenters = [];
+      for (let ai=0; ai<n; ai++) idealCenters.push(targetY + (ai - (n-1)/2) * AND_ROW_GAP);
+      // Shift the whole group down, as one block, just enough that its first
+      // center clears the previous equation's last reserved row — preserves the
+      // group's internal spacing and its relative position to its own targetY
+      // whenever there's no conflict, and only intervenes when there would be one.
+      const firstHalfH = tree.inputs[0] && tree.inputs[0].type === 'AND' ? andGateHalfH(tree.inputs[0].inputs.length) : 0;
+      const minFirst = cursorY + Math.max(AND_ROW_GAP, cursorHalfH + firstHalfH + ROW_MARGIN);
+      const shift = Math.max(0, minFirst - idealCenters[0]);
+      tree.inputs.forEach((node, ai) => {
+        if (node.type !== 'AND') return; // single-literal OR-input has no AND gate / no slot
+        const halfH = andGateHalfH(node.inputs.length);
+        let cy = sn(idealCenters[ai] + shift);
+        // Re-clamp against the immediately preceding gate in this same group too
+        // (handles groups with mixed fan-in counts where the ideal spacing alone
+        // wouldn't guarantee clearance between two adjacent AND gates).
+        const minHere = cursorY + Math.max(AND_ROW_GAP, cursorHalfH + halfH + ROW_MARGIN);
+        if (cy < minHere) cy = sn(minHere);
+        andGateY[`${eq.name}#${ai}`] = cy;
+        cursorY = cy; cursorHalfH = halfH;
+      });
+    });
+  }
+  function getAndGateY(eqName, ai, fallbackY) {
+    const v = andGateY[`${eqName}#${ai}`];
+    return v !== undefined ? v : fallbackY;
+  }
+  function getSingleAndY(eqName, fallbackY) {
+    const v = singleAndY[eqName];
+    return v !== undefined ? v : fallbackY;
+  }
+
+  // Largest fan-in (input-pin count) of any single gate in the whole circuit —
+  // used below to size the AND->OR column gap so every staggered "lead-out"
+  // bend gets its own clear lane and never runs into a neighboring gate body.
+  let maxFanIn = 1;
+  allEqs.forEach(eq => {
+    if (!eq.terms || eq.terms.length === 0) return;
+    const tree = parseSOP(eq.terms, allVars);
+    if (tree.type === 'OR') {
+      maxFanIn = Math.max(maxFanIn, tree.inputs.length);
+      tree.inputs.forEach(node => { if (node.type === 'AND') maxFanIn = Math.max(maxFanIn, node.inputs.length); });
+    } else if (tree.type === 'AND') {
+      maxFanIn = Math.max(maxFanIn, tree.inputs.length);
+    }
+  });
+
+  // =========================================================
+  // PASS 1 (dry run — computes rows only, draws nothing): walk every equation's gate
+  // tree to discover every row (Y) at which each state variable's Q or Q' point gets
+  // tapped by a gate pin. This tells us exactly how many drop columns are needed,
+  // which then determines where the AND-gate column may safely begin.
+  // =========================================================
+  const stateDropTaps = {}; // key `${sv}` or `${sv}_bar` -> array of Y rows that tap it
+  const literalTapRows = {}; // key `${sig}${isNot?'_bar':''}` -> array of consumer Y rows
+
+  function planRecordTap(sig, isNot, atY) {
+    const key = isNot ? (sig + '_bar') : sig;
+    if (stateVarNames.includes(sig)) {
+      if (!stateDropTaps[key]) stateDropTaps[key] = [];
+      stateDropTaps[key].push(sn(atY));
+      return;
+    }
+    if (!literalTapRows[key]) literalTapRows[key] = [];
+    literalTapRows[key].push(sn(atY));
+  }
+  function literalTapCount(sig, isNot) {
+    const key = isNot ? (sig + '_bar') : sig;
+    return (literalTapRows[key] || []).length;
+  }
+  function literalRows(sig, isNot) {
+    const key = isNot ? (sig + '_bar') : sig;
+    return literalTapRows[key] || [];
+  }
+  function stateTapRows(sig, isNot) {
+    const key = isNot ? (sig + '_bar') : sig;
+    return stateDropTaps[key] || [];
+  }
+  function shouldDrawStateTapDot(sig, isNot, atY) {
+    const rows = stateTapRows(sig, isNot).map(sn);
+    if (rows.length <= 1) return false;
+    const y = sn(atY);
+    const minY = Math.min(...rows);
+    const sameCount = rows.filter(v => v === y).length;
+    const hasAbove = rows.some(v => v > y);
+    const hasBelow = rows.some(v => v < y) || y === minY;
+    return sameCount >= 2 || (hasAbove && hasBelow);
+  }
+
+  const literalDropX = {};
+  function literalSourceY(sig) {
+    return sn(sigY[sig]);
+  }
+  function literalOffRows(sig, isNot) {
+    const sourceY = literalSourceY(sig);
+    return literalRows(sig, isNot).filter(v => v !== sourceY);
+  }
+  function usesLiteralDrop(sig, isNot) {
+    return literalOffRows(sig, isNot).length > 0;
+  }
+  function literalSourceHasDot(sig, isNot) {
+    const sourceY = literalSourceY(sig);
+    if (!usesLiteralDrop(sig, isNot)) return false;
+    if (!isNot) return true;
+    return literalRows(sig, true).some(v => v === sourceY);
+  }
+  function shouldDrawLiteralTapDot(sig, isNot, atY) {
+    if (!usesLiteralDrop(sig, isNot)) return false;
+    const y = sn(atY);
+    const sourceY = literalSourceY(sig);
+    if (y === sourceY) return literalSourceHasDot(sig, isNot);
+    const branchRows = [sourceY, ...literalOffRows(sig, isNot)];
+    const minY = Math.min(...branchRows);
+    const maxY = Math.max(...branchRows);
+    return y > minY && y < maxY;
+  }
+  const TRUNK_LEN = 16;
+  function literalSourcePoint(sig, isNot, rawPt, atY) {
+    if (stateVarNames.includes(sig)) return rawPt;
+    const key = (isNot ? (sig + '_bar') : sig);
+    if (!usesLiteralDrop(sig, isNot)) return rawPt;
+    return { x: literalDropX[key], y: sn(atY), onBusRow: false };
+  }
+
+  // Counts, for each state var's Q/Q' pin, how many DISTINCT physical wires
+  // leave that pin. This is NOT the same as literalUseTotal: every gate that
+  // taps a state var shares ONE physical wire (the drop-column exit-stub) —
+  // they don't each leave the FF pin separately, since they all branch off
+  // the drop column's vertical run further away (handled by stateDropPoint's
+  // own internal-tap dot logic). Only two things create a genuinely separate
+  // wire AT the FF pin itself: (1) the drop-column exit-stub, counted once
+  // regardless of how many gates it feeds, and (2) each direct pass-through
+  // usage (a bare `Z = Q1` style equation with no gates in between).
+  const ffPinDepartureCount = {}; // key `${sv}` or `${sv}_bar` -> count
+  function countFFPinDeparture(sig, isNot) {
+    const key = isNot ? (sig + '_bar') : sig;
+    ffPinDepartureCount[key] = (ffPinDepartureCount[key] || 0) + 1;
+  }
+  function ffPinDepartureTotal(sig, isNot) {
+    const key = isNot ? (sig + '_bar') : sig;
+    return ffPinDepartureCount[key] || 0;
+  }
+
+  allEqs.forEach(eq => {
+    if (!eq.terms || eq.terms.length === 0) return;
+    const tree = parseSOP(eq.terms, allVars);
+    const isFFInput = ffPinInPoint[eq.name] !== undefined;
+    const targetPoint = isFFInput ? ffPinInPoint[eq.name] : outEqPoint[eq.name];
+    if (!targetPoint) return;
+    const targetY = targetPoint.y;
+
+    if (tree.type === 'OR') {
+      const n = tree.inputs.length;
+      const orPinYs = planOrGate(targetY, n);
+      tree.inputs.forEach((node, ai) => {
+        const cy = getAndGateY(eq.name, ai, targetY);
+        if (node.type === 'AND') {
+          const pinYs = planAndGate(cy, node.inputs.length);
+          node.inputs.forEach((lit, li) => {
+            planRecordTap(lit.sig, lit.type==='NOT', pinYs[li]);
+          });
+        } else {
+          planRecordTap(node.sig, node.type==='NOT', orPinYs[ai]);
+        }
+      });
+    } else if (tree.type === 'AND') {
+      const cy = getSingleAndY(eq.name, targetY);
+      const pinYs = planAndGate(cy, tree.inputs.length);
+      tree.inputs.forEach((lit, li) => {
+        planRecordTap(lit.sig, lit.type==='NOT', pinYs[li]);
+      });
+    } else if (tree.type === 'NOT' || tree.type === 'WIRE') {
+      const isFFInputEq = ffPinInPoint[eq.name] !== undefined;
+      if (isFFInputEq || !stateVarNames.includes(tree.sig)) {
+        planRecordTap(tree.sig, tree.type==='NOT', targetY);
+      }
+      // A direct pass-through (bare Q/Q' used as the WHOLE equation, e.g.
+      // `Z = Q1`) is its own separate physical wire leaving the FF pin.
+      if (!isFFInputEq && stateVarNames.includes(tree.sig)) {
+        countFFPinDeparture(tree.sig, tree.type==='NOT');
+      }
+    }
+  });
+  // Each drop column that actually has at least one gate-tap contributes
+  // exactly ONE more physical wire leaving the FF pin: the exit-stub itself
+  // (regardless of how many gates that column ultimately feeds).
+  Object.keys(stateDropTaps).forEach(key => {
+    if (stateDropTaps[key].length > 0) {
+      const isBar = key.endsWith('_bar');
+      const sv = isBar ? key.slice(0, -4) : key;
+      countFFPinDeparture(sv, isBar);
+    }
+  });
+
+  // =========================================================
+  // Finalize X positions now that we know exactly how many drop columns exist.
+  // Drop columns live in the band [X_NOT_OUT + DROP_MARGIN, X_AND - DROP_MARGIN].
+  // X_AND is pushed right as needed so that band is always wide enough — this is
+  // what guarantees feedback wires never run through the AND-gate (or OR-gate,
+  // or FF) body, regardless of how many state bits / taps the circuit has.
+  // =========================================================
+  const dropKeys = Object.keys(stateDropTaps);
+  const numDropCols = dropKeys.length;
+  const dropBandW = numDropCols > 0 ? (numDropCols-1) * DROP_COL_GAP : 0;
+  const X_AND_MIN = X_NOT_OUT + DROP_MARGIN + dropBandW + DROP_MARGIN;
+  const X_AND = Math.max(300, sn(X_AND_MIN));
+  // Reserve one lane per potential staggered bend (GATE_STUB_STEP wide each),
+  // plus a fixed base clearance — this keeps every fan-in wire's bend point in
+  // its own lane, however many AND gates are stacked closely above/below it.
+  const X_OR  = X_AND + 90 + maxFanIn * GATE_STUB_STEP;
+  const X_FF  = X_OR + 90 + maxFanIn * GATE_STUB_STEP;
+
+  // Assign each drop column's X now (left-aligned inside the reserved band).
+  const stateDropX = {};
+  dropKeys.forEach((key, slot) => {
+    stateDropX[key] = sn(X_NOT_OUT + DROP_MARGIN + slot * DROP_COL_GAP);
+  });
+  inputVars.forEach(sig => {
+    literalDropX[sig] = sn(X_NOT - 28);
+    literalDropX[sig + '_bar'] = sn(X_NOT_OUT + 28);
+  });
+
+  // ---- Now that X_FF is final, finish placing all FF pin points (X coords) ----
+  stateVarNames.forEach(sv => {
+    const { n, qY, qbY, eqsHere } = ffPinRows[sv];
+    eqsHere.forEach((eq, pi) => {
+      const py = n === 1 ? ffBlockY[sv] + FF_H/2 : (pi === 0 ? qY : qbY);
+      ffPinInPoint[eq.name] = { x: X_FF - STUB, y: py };
+    });
+    ffQPoint[sv]  = { x: X_FF + FF_W + STUB, y: qY };
+    ffQbPoint[sv] = { x: X_FF + FF_W + STUB, y: qbY };
+  });
+  const X_OUTLBL = X_FF + FF_W + 220;
+  outputEqs.forEach((eq, i) => {
+    outEqPoint[eq.name].x = X_OUTLBL;
+  });
+
+  // =========================================================
+  // STEP A (draw): input vars + NOT gates, now that all X's are final.
+  // =========================================================
+  inputVars.forEach(s => {
+    const y = sigY[s];
+    wLabels += `<text x="${X_LABEL}" y="${y+5}" font-size="15" fill="${SIG_COLOR}" font-family="monospace" font-weight="bold">${s}</text>`;
+    wWires += H(X_BUS, y, X_NOT);
+    const cx = X_NOT;
+    wGates += `<polygon points="${cx},${y-NOT_H/2} ${cx},${y+NOT_H/2} ${cx+NOT_W-9},${y}" fill="${GATE_FILL}" stroke="${GATE_STR}" stroke-width="1.6"/>`;
+    wGates += `<circle cx="${cx+NOT_W-4}" cy="${y}" r="5" fill="${GATE_FILL}" stroke="${GATE_STR}" stroke-width="1.6"/>`;
+    wWires += H(cx+NOT_W+1, y, X_NOT_OUT);
+    notOutPoint[s] = { x: X_NOT_OUT, y };
+
+    const normalOffRows = literalOffRows(s, false);
+    if (normalOffRows.length > 0) {
+      const bx = literalDropX[s];
+      wWires += V(bx, Math.min(sn(y), ...normalOffRows), Math.max(sn(y), ...normalOffRows));
+    }
+
+    const invOffRows = literalOffRows(s, true);
+    if (invOffRows.length > 0) {
+      const bx = literalDropX[s + '_bar'];
+      wWires += H(X_NOT_OUT, y, bx);
+      wWires += V(bx, Math.min(sn(y), ...invOffRows), Math.max(sn(y), ...invOffRows));
+    }
+  });
+
+  // =========================================================
+  // STEP B (draw): FF blocks.
+  // =========================================================
+  const clockPins = [];
+  stateVarNames.forEach((sv, idx) => {
+    const bx = X_FF, by = ffBlockY[sv];
+    const { n, qY, qbY, eqsHere } = ffPinRows[sv];
+    const typeMap = { J:'JK', K:'JK', D:'D', T:'T', S:'SR', R:'SR' };
+    const dispType = typeMap[eqsHere[0]?.type] || 'FF';
+    const linkKey = makeLinkKey('ff', sv);
+    let ffMarkup = '';
+
+    ffMarkup += `<rect x="${bx}" y="${by}" width="${FF_W}" height="${FF_H}" rx="4" fill="${FF_FILL}" stroke="${FF_STR}" stroke-width="2"/>`;
+    ffMarkup += `<text x="${bx+FF_W/2}" y="${by+FF_H/2-6}" text-anchor="middle" font-size="13" fill="${FF_TXT}" font-family="monospace" font-weight="bold">${dispType}</text>`;
+    ffMarkup += `<text x="${bx+FF_W/2}" y="${by+FF_H/2+10}" text-anchor="middle" font-size="11" fill="${FF_TXT}" font-family="monospace">Flip-Flop</text>`;
+
+    const clkY = by + FF_H;
+    if (settings && settings.clockEdge === 'neg') {
+      ffMarkup += `<circle cx="${bx+FF_W/2}" cy="${clkY-4}" r="4.2" fill="${FF_FILL}" stroke="${FF_STR}" stroke-width="1.3"/>`;
+    }
+    ffMarkup += `<polygon points="${bx+FF_W/2-7},${clkY} ${bx+FF_W/2+7},${clkY} ${bx+FF_W/2},${clkY-9}" fill="none" stroke="${FF_STR}" stroke-width="1.5"/>`;
+    clockPins.push({
+      x: sn(bx + FF_W/2),
+      y: sn(clkY),
+      branchY: sn(by + FF_H + 18 + idx * 4)
+    });
+
+    eqsHere.forEach((eq, pi) => {
+      const py = n === 1 ? by + FF_H/2 : (pi === 0 ? qY : qbY);
+      ffMarkup += `<line x1="${bx-STUB}" y1="${py}" x2="${bx}" y2="${py}" stroke="${GATE_STR}" stroke-width="1.6"/>`;
+      ffMarkup += `<text x="${bx+10}" y="${py+4}" font-size="13" fill="${FF_TXT}" font-family="monospace">${eq.name}</text>`;
+    });
+
+    ffMarkup += `<line x1="${bx+FF_W}" y1="${qY}"  x2="${bx+FF_W+STUB}" y2="${qY}"  stroke="${WIRE_COLOR}" stroke-width="${WIRE_STROKE}"/>`;
+    ffMarkup += `<line x1="${bx+FF_W}" y1="${qbY}" x2="${bx+FF_W+STUB}" y2="${qbY}" stroke="${WIRE_COLOR}" stroke-width="${WIRE_STROKE}"/>`;
+    ffMarkup += `<text x="${bx+FF_W-10}" y="${qY+4}"  text-anchor="end" font-size="13" fill="${FF_TXT}" font-family="monospace">${sv}</text>`;
+    ffMarkup += `<text x="${bx+FF_W-10}" y="${qbY+4}" text-anchor="end" font-size="13" fill="${FF_TXT}" font-family="monospace">${sv}'</text>`;
+    wFFs += `<g class="circuit-link-target" data-link-key="${linkKey}" tabindex="0" role="button" aria-label="Highlight ${sv} in output 6">
+      <rect x="${bx - 12}" y="${by - 10}" width="${FF_W + 24}" height="${FF_H + 20}" rx="8" fill="rgba(0,0,0,0.001)"/>
+      ${ffMarkup}
+    </g>`;
+  });
+
+  // ---- Canvas size (provisional; grows further below for drop-column loops / output rows) ----
+  const sigBottom = inputVars.length ? sn(60 + (inputVars.length-1)*SIG_ROW_H) + 60 : 60;
+  const ffBottom  = sn(60 + ffCount*(FF_H+FF_GAP)) + 40;
+  let SVG_H = sn(Math.max(sigBottom, ffBottom) + 40);
+  let SVG_W = sn(X_FF + FF_W + 280);
+
+  if (clockPins.length > 0) {
+    const clockSpineX = sn(X_FF - 78);
+    const clockBusY = sn(Math.max(...clockPins.map(p => p.branchY)) + 26);
+    const clockLabelX = sn(clockSpineX - 58);
+    const topClockY = Math.min(...clockPins.map(p => p.branchY));
+    wWires += V(clockSpineX, topClockY, clockBusY);
+    wWires += H(clockLabelX + 24, clockBusY, clockSpineX);
+    clockPins.forEach((p, i) => {
+      if (p.branchY !== clockBusY) wWires += H(clockSpineX, p.branchY, p.x);
+      else wWires += H(clockSpineX, clockBusY, p.x);
+      wWires += V(p.x, p.branchY, p.y);
+    });
+    wLabels += `<text x="${clockLabelX}" y="${clockBusY+5}" font-size="12" fill="${GATE_STR}" font-family="monospace">CLK</text>`;
+    SVG_H = sn(Math.max(SVG_H, clockBusY + 28));
+  }
+
+  function drawANDGate(cx, cy, count) {
+    const w=46, h = Math.max(32, (count-1) * PIN_SPACING_MIN + 12);
+    wGates += `<path d="M${cx},${cy-h/2} L${cx+w*0.4},${cy-h/2} Q${cx+w},${cy-h/2} ${cx+w},${cy} Q${cx+w},${cy+h/2} ${cx+w*0.4},${cy+h/2} L${cx},${cy+h/2} Z" fill="${GATE_FILL}" stroke="${GATE_STR}" stroke-width="1.6"/>`;
+    const pins = [];
+    for (let i=0;i<count;i++){
+      const py = count===1 ? cy : sn(cy - h/2 + 6 + i*(h-12)/(count-1));
+      pins.push({x:cx, y:py});
+    }
+    return { inPins: pins, out: {x:cx+w, y:cy} };
+  }
+  function drawORGate(cx, cy, count) {
+    const w=52, h = Math.max(34, (count-1) * PIN_SPACING_MIN + 16);
+    wGates += `<path d="M${cx+7},${cy-h/2} Q${cx+w*0.4},${cy-h/2} ${cx+w},${cy} Q${cx+w*0.4},${cy+h/2} ${cx+7},${cy+h/2} Q${cx+w*0.27},${cy} ${cx+7},${cy-h/2} Z" fill="${GATE_FILL}" stroke="${GATE_STR}" stroke-width="1.6"/>`;
+    const pins = [];
+    for (let i=0;i<count;i++){
+      const py = count===1 ? cy : sn(cy - h/2 + 8 + i*(h-16)/(count-1));
+      pins.push({x:cx+11, y:py});
+    }
+    return { inPins: pins, out: {x:cx+w, y:cy} };
+  }
+
+  // =========================================================
+  // Route each state var's feedback to its LEFT-side drop column (mirroring the
+  // input-variable bus position), so gates can tap it from the left exactly like
+  // they tap X — never crossing back through the FF column or through any gate.
+  // Routing: from the Q/Q' pin, go right a short distance, DOWN to a row safely
+  // below ALL FF blocks, LEFT to its own drop column, then UP to the tap rows.
+  // Exit stubs and loop rows are each given generous, non-overlapping spacing.
+  // =========================================================
+  const BELOW_ALL_FF_Y = sn(60 + ffCount*(FF_H+FF_GAP)) + 30; // guaranteed below every FF box
+  // Dedicated trunk mechanism for FF Q/Q' pins — separate from literalSourcePoint
+  // (which is driven by literalUseTotal, the wrong counter here: a state var's
+  // gate-taps all share ONE physical wire, so that counter over-counts). This
+  // one is driven by ffPinDepartureTotal, which only counts genuinely distinct
+  // wires leaving the pin (the exit-stub itself, plus any direct pass-throughs).
+  const ffTrunkPoint = {};
+  const ffTrunkDrawn = {};
+  const ffBranchX = {};
+  function ffPinSourcePoint(sv, isBar, rawPt) {
+    const key = isBar ? (sv + '_bar') : sv;
+    if (ffPinDepartureTotal(sv, isBar) <= 1) return rawPt;
+    if (!ffTrunkPoint[key]) {
+      const branchX = ffBranchX[key] !== undefined ? ffBranchX[key] : sn(rawPt.x + TRUNK_LEN);
+      ffTrunkPoint[key] = { x: branchX, y: rawPt.y };
+    }
+    if (!ffTrunkDrawn[key]) {
+      ffTrunkDrawn[key] = true;
+      wWires += H(rawPt.x, rawPt.y, ffTrunkPoint[key].x);
+    }
+    return ffTrunkPoint[key];
+  }
+  dropKeys.forEach((key, slot) => {
+    ffBranchX[key] = sn(X_FF + FF_W + STUB + 40 + (numDropCols - 1 - slot) * DROP_EXIT_GAP);
+  });
+  dropKeys.forEach((key, slot) => {
+    const isBar = key.endsWith('_bar');
+    const sv = isBar ? key.slice(0, -4) : key;
+    const rawSrc = isBar ? ffQbPoint[sv] : ffQPoint[sv];
+    const srcPoint = ffPinSourcePoint(sv, isBar, rawSrc);
+    const rows = stateDropTaps[key];
+    const minY = Math.min(...rows);
+    const maxY = Math.max(...rows);
+    const dropX = stateDropX[key];
+    // Reverse the exit-stub order vs. the drop-column order so the longest loop
+    // (smallest slot's column, drawn closest to the gates) gets the OUTERMOST
+    // exit/loop, keeping every individual polyline non-overlapping and legible.
+    const exitX = ffBranchX[key];
+    const loopY = sn(BELOW_ALL_FF_Y + (numDropCols - 1 - slot) * DROP_LOOP_GAP);
+    wWires += wirePolyline([[srcPoint.x, srcPoint.y], [exitX, srcPoint.y], [exitX, loopY], [dropX, loopY], [dropX, minY]]);
+    if (maxY > minY) wWires += V(dropX, minY, maxY);
+  });
+
+  function stateDropPoint(sig, isNot, atY) {
+    const key = isNot ? (sig + '_bar') : sig;
+    return { x: stateDropX[key], y: atY, onBusRow: false };
+  }
+
+  function literalPoint(sig, isNot, atY) {
+    const isState = stateVarNames.includes(sig);
+    if (isState) return stateDropPoint(sig, isNot, atY);
+    const rawPt = isNot ? notOutPoint[sig] : { x: X_BUS, y: sigY[sig], onBusRow: true };
+    if (!rawPt) return rawPt;
+    return literalSourcePoint(sig, isNot, rawPt, atY);
+  }
+
+  // =========================================================
+  // PASS 2: actually draw every gate and every wire, now that every X and every
+  // drop column is final and guaranteed clear of every gate / FF body.
+  // =========================================================
+  allEqs.forEach(eq => {
+    if (!eq.terms || eq.terms.length === 0) return;
+    const tree = parseSOP(eq.terms, allVars);
+    const isFFInput = ffPinInPoint[eq.name] !== undefined;
+    const targetPoint = isFFInput ? ffPinInPoint[eq.name] : outEqPoint[eq.name];
+    if (!targetPoint) return;
+    const targetY = targetPoint.y;
+
+    const termOutputs = [];
+
+    if (tree.type === 'OR') {
+      const n = tree.inputs.length;
+      const orPinYs = planOrGate(targetY, n);
+      tree.inputs.forEach((node, ai) => {
+        const cy = getAndGateY(eq.name, ai, targetY);
+        if (node.type === 'AND') {
+          const g = drawANDGate(X_AND, cy, node.inputs.length);
+          node.inputs.forEach((lit, li) => {
+            const pinY = g.inPins[li].y;
+            const src = literalPoint(lit.sig, lit.type === 'NOT', pinY);
+            if (!src) return;
+            if (src.onBusRow) connectVerticalFirst(src, g.inPins[li]);
+            else connect(src, g.inPins[li], g.inPins[li].x - GATE_STUB - li*GATE_STUB_STEP);
+          });
+          termOutputs.push(g.out);
+        } else {
+          const src = literalPoint(node.sig, node.type === 'NOT', orPinYs[ai]);
+          if (src) termOutputs.push(src);
+        }
+      });
+    } else if (tree.type === 'AND') {
+      const cy = getSingleAndY(eq.name, targetY);
+      const g = drawANDGate(X_AND, cy, tree.inputs.length);
+      tree.inputs.forEach((lit, li) => {
+        const pinY = g.inPins[li].y;
+        const src = literalPoint(lit.sig, lit.type === 'NOT', pinY);
+        if (!src) return;
+        if (src.onBusRow) connectVerticalFirst(src, g.inPins[li]);
+        else connect(src, g.inPins[li], g.inPins[li].x - GATE_STUB - li*GATE_STUB_STEP);
+      });
+      termOutputs.push(g.out);
+    } else if (tree.type === 'NOT' || tree.type === 'WIRE') {
+      if (!isFFInput && stateVarNames.includes(tree.sig)) {
+        const isNot = tree.type === 'NOT';
+        const rawFfPin = isNot ? ffQbPoint[tree.sig] : ffQPoint[tree.sig];
+        const ffPin = ffPinSourcePoint(tree.sig, isNot, rawFfPin);
+        connect(ffPin, targetPoint, sn(targetPoint.x - 30));
+        wLabels += renderOutput5ClickableLabel(eq.name, targetPoint, targetY);
+        return;
+      }
+      const src = literalPoint(tree.sig, tree.type === 'NOT', targetY);
+      if (src) termOutputs.push(src);
+    } else {
+      return;
+    }
+
+    if (termOutputs.length === 0) return;
+
+    let finalOut;
+    if (termOutputs.length > 1) {
+      const g = drawORGate(X_OR, targetY, termOutputs.length);
+      termOutputs.forEach((src, i) => {
+        if (src.onBusRow) connectVerticalFirst(src, g.inPins[i]);
+        else connect(src, g.inPins[i], g.inPins[i].x - GATE_STUB - i*GATE_STUB_STEP);
+      });
+      finalOut = g.out;
+    } else {
+      finalOut = termOutputs[0];
+    }
+
+    if (finalOut.onBusRow) connectVerticalFirst(finalOut, targetPoint);
+    else connect(finalOut, targetPoint, sn(targetPoint.x - 30));
+
+    if (!isFFInput) {
+      wLabels += renderOutput5ClickableLabel(eq.name, targetPoint, targetY);
+    }
+  });
+
+  // Grow canvas to fit the drop-column loop area, the output-equation labels, and
+  // the (possibly widened) X_AND/X_OR/X_FF columns — so nothing is ever clipped.
+  const stateDropMaxY = dropKeys.reduce((m, key) => Math.max(m, ...stateDropTaps[key]), 0);
+  const loopMaxY = numDropCols > 0 ? sn(BELOW_ALL_FF_Y + (numDropCols-1) * DROP_LOOP_GAP) : 0;
+  const outEqMaxY = Object.values(outEqPoint).reduce((m,p) => Math.max(m, p.y), 0);
+  SVG_H = sn(Math.max(SVG_H, stateDropMaxY + 60, loopMaxY + 60, outEqMaxY + 60));
+  SVG_W = sn(Math.max(SVG_W, X_OUTLBL + 120));
+
+  return `<svg width="${SVG_W}" height="${SVG_H}" viewBox="0 0 ${SVG_W} ${SVG_H}" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" style="background:#0a1020;display:block;">
+    <rect width="${SVG_W}" height="${SVG_H}" fill="#0a1020"/>
+    ${wWires}${renderAutoDots()}${wGates}${wFFs}${wLabels}
+  </svg>`;
+}
+
+// OUTPUT 6: blue-themed gate-level circuit diagrams
+let output6GridUid = 0;
+function output6GridBg(w, h) {
+  const id = 'output6grid' + (output6GridUid++);
+  return `<defs><pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="1" fill="#223052"/>
+  </pattern></defs>
+  <rect x="0" y="0" width="${w}" height="${h}" fill="#0c1525"/>
+  <rect x="0" y="0" width="${w}" height="${h}" fill="url(#${id})"/>`;
+}
+
+function output6AndGateShape(x, y, h) {
+  const straight = 26;
+  const bump = h / 2;
+  const w = straight + bump;
+  const path = `M ${x} ${y} L ${x + straight} ${y} A ${bump} ${bump} 0 0 1 ${x + straight} ${y + h} L ${x} ${y + h} Z`;
+  return { path, w, h, outX: x + w, outY: y + h / 2 };
+}
+
+function output6OrGateShape(x, y, h) {
+  const w = 48;
+  const path = `M ${x} ${y} Q ${x + w * 0.55} ${y} ${x + w} ${y + h / 2} Q ${x + w * 0.55} ${y + h} ${x} ${y + h} Q ${x + w * 0.18} ${y + h / 2} ${x} ${y} Z`;
+  return { path, w, h, outX: x + w, outY: y + h / 2 };
+}
+
+function output6BuildLiteralList(eqs, allVars, numStateVars) {
+  const used = new Set();
+  eqs.forEach(eq => (eq.terms || []).forEach(term => {
+    term.forEach((b, i) => { if (b !== '-') used.add(i + '_' + b); });
+  }));
+  const list = [];
+  allVars.forEach((v, i) => {
+    const hasPos = used.has(i + '_1');
+    const hasNeg = used.has(i + '_0');
+    if (hasPos || hasNeg) list.push({ idx: i, label: v, hasPos, hasNeg, isState: i < numStateVars });
+  });
+  return list;
+}
+
+function output6LayoutLiterals(litList, x0, gap) {
+  let x = x0;
+  const litX = {};
+  litList.forEach(v => {
+    litX[v.idx + '_1'] = x;
+    if (v.hasNeg) {
+      const offset = v.isState ? 18 : 36;
+      litX[v.idx + '_0'] = x + offset;
+      x += offset + gap;
+    } else {
+      x += gap;
+    }
+  });
+  return { litX, nextX: x };
+}
+
+function output6RenderProductTerms(terms, litX, gateX, rowYStart, rowH, color) {
+  let svg = '';
+  const outputs = [];
+  let maxRight = gateX;
+  terms.forEach((term, ti) => {
+    const rowY = rowYStart + ti * rowH;
+    const rowMidY = rowY + rowH / 2;
+    const used = [];
+    term.forEach((b, i) => { if (b !== '-') used.push(i + '_' + b); });
+
+    if (used.length === 1) {
+      const px = litX[used[0]];
+      svg += `<line x1="${px}" y1="${rowMidY}" x2="${gateX}" y2="${rowMidY}" stroke="${color}" stroke-width="1.3" stroke-linecap="round"/>`;
+      svg += `<circle cx="${px}" cy="${rowMidY}" r="2.1" fill="${color}"/>`;
+      svg += `<circle cx="${gateX}" cy="${rowMidY}" r="2.1" fill="${color}"/>`;
+      outputs.push({ x: gateX, y: rowMidY });
+      return;
+    }
+
+    const gh = Math.max(24, (used.length - 1) * 13 + 22);
+    const gy = rowMidY - gh / 2;
+    const g = output6AndGateShape(gateX, gy, gh);
+    maxRight = Math.max(maxRight, g.outX);
+    used.forEach((key, ui) => {
+      const px = litX[key];
+      const py = gy + (gh / (used.length + 1)) * (ui + 1);
+      svg += `<line x1="${px}" y1="${py}" x2="${gateX}" y2="${py}" stroke="${color}" stroke-width="1.15"/>`;
+      svg += `<circle cx="${px}" cy="${py}" r="1.9" fill="${color}"/>`;
+    });
+    svg += `<path d="${g.path}" fill="#1a2540" stroke="${color}" stroke-width="1.35"/>`;
+    svg += `<circle cx="${g.outX}" cy="${g.outY}" r="2.1" fill="${color}"/>`;
+    outputs.push({ x: g.outX, y: g.outY });
+  });
+  return { svg, outputs, maxRight };
+}
+
+function output6CombineOR(outputs, orX, color) {
+  if (outputs.length <= 1) {
+    return { outX: outputs[0].x, outY: outputs[0].y, svg: '' };
+  }
+  const top = outputs[0].y, bot = outputs[outputs.length - 1].y;
+  const midY = (top + bot) / 2;
+  const gh = Math.max(30, bot - top + 20);
+  const gy = midY - gh / 2;
+  const g = output6OrGateShape(orX, gy, gh);
+  let svg = '';
+  outputs.forEach((o, oi) => {
+    const py = gy + (gh / (outputs.length + 1)) * (oi + 1);
+    svg += `<polyline points="${o.x},${o.y} ${o.x + 14},${o.y} ${o.x + 14},${py} ${orX},${py}" fill="none" stroke="${color}" stroke-width="1.2" stroke-linecap="round"/>`;
+  });
+  svg += `<path d="${g.path}" fill="#1a2540" stroke="${color}" stroke-width="1.35"/>`;
+  svg += `<circle cx="${g.outX}" cy="${g.outY}" r="2.1" fill="${color}"/>`;
+  return { outX: g.outX, outY: g.outY, svg };
+}
+
+function output6RenderEquationPlane(eq, litX, gateX, topY, rowH, color) {
+  const terms = eq.terms || [];
+  if (terms.length === 0) {
+    return { svg: '', out: { x: gateX, y: topY + rowH / 2, isConst: '0' }, bottom: topY + rowH };
+  }
+  if (terms.length === 1 && terms[0].every(b => b === '-')) {
+    return { svg: '', out: { x: gateX, y: topY + rowH / 2, isConst: '1' }, bottom: topY + rowH };
+  }
+  const r = output6RenderProductTerms(terms, litX, gateX, topY, rowH, color);
+  const orX = r.maxRight + 40;
+  const combined = output6CombineOR(r.outputs, orX, color);
+  return {
+    svg: r.svg + combined.svg,
+    out: { x: combined.outX, y: combined.outY },
+    bottom: topY + terms.length * rowH,
+    maxRight: Math.max(r.maxRight, combined.outX)
+  };
+}
+
+function output6LiteralBusSvg(litList, litX, top, bottom) {
+  let svg = '';
+  const invY = top - 14;
+  litList.forEach(v => {
+    const bx = litX[v.idx + '_1'];
+    svg += `<line x1="${bx}" y1="${invY}" x2="${bx}" y2="${bottom}" stroke="#33476e" stroke-width="1.05"/>`;
+    svg += `<circle cx="${bx}" cy="${invY}" r="2.4" fill="#0c1525" stroke="#33476e" stroke-width="1.05"/>`;
+    svg += `<text x="${bx}" y="${top - 22}" font-size="11" fill="#c8d8f0" text-anchor="middle" font-family="monospace" font-weight="600">${v.label}</text>`;
+    if (v.hasNeg) {
+      const cx = litX[v.idx + '_0'];
+      if (v.isState) {
+        svg += `<line x1="${cx}" y1="${invY}" x2="${cx}" y2="${bottom}" stroke="#33476e" stroke-width="1.05"/>`;
+        svg += `<circle cx="${cx}" cy="${invY}" r="2.4" fill="#0c1525" stroke="#33476e" stroke-width="1.05"/>`;
+        svg += `<text x="${cx}" y="${top - 22}" font-size="10" fill="#c8d8f0" text-anchor="middle" font-family="monospace">${v.label}'</text>`;
+      } else {
+        const triW = 16, triH = 16, bubbleR = 3.5;
+        const triLeftX = bx + 4;
+        const triRightX = triLeftX + triW;
+        svg += `<line x1="${bx}" y1="${invY}" x2="${triLeftX}" y2="${invY}" stroke="#8fb4d8" stroke-width="1.15"/>`;
+        svg += `<polygon points="${triLeftX},${invY - triH / 2} ${triLeftX},${invY + triH / 2} ${triRightX},${invY}" fill="#1a2540" stroke="#8fb4d8" stroke-width="1.15"/>`;
+        svg += `<circle cx="${triRightX + bubbleR}" cy="${invY}" r="${bubbleR}" fill="#1a2540" stroke="#8fb4d8" stroke-width="1.15"/>`;
+        svg += `<line x1="${triRightX + bubbleR * 2}" y1="${invY}" x2="${cx}" y2="${invY}" stroke="#8fb4d8" stroke-width="1.15"/>`;
+        svg += `<line x1="${cx}" y1="${invY}" x2="${cx}" y2="${bottom}" stroke="#33476e" stroke-width="1.05"/>`;
+        svg += `<text x="${cx}" y="${top - 22}" font-size="10" fill="#c8d8f0" text-anchor="middle" font-family="monospace">${v.label}'</text>`;
+      }
+    }
+  });
+  return svg;
+}
+
+function makeLinkKey(kind, name) {
+  return `${kind}:${String(name).replace(/[^a-zA-Z0-9_]+/g, '_')}`;
+}
+
+function renderOutput5ClickableLabel(eqName, targetPoint, targetY) {
+  const linkKey = makeLinkKey('out', eqName);
+  const labelW = Math.max(58, eqName.length * 13 + 22);
+  return `<g class="circuit-link-target" data-link-key="${linkKey}" tabindex="0" role="button" aria-label="Highlight ${eqName} in output 6">
+    <rect x="${targetPoint.x - 10}" y="${targetY - 14}" width="${labelW}" height="28" rx="7" fill="rgba(0,0,0,0.001)"/>
+    <circle cx="${targetPoint.x}" cy="${targetY}" r="5.5" fill="rgba(96,165,250,0.10)" stroke="#60a5fa" stroke-width="1.1"/>
+    <text x="${targetPoint.x+6}" y="${targetY+5}" font-size="15" fill="#c8d8f0" font-family="monospace" font-weight="bold">${eqName}</text>
+  </g>`;
+}
+
+function renderOutput6FFCircuit(stateVar, eqs, allVars, numStateVars) {
+  const color = '#8fb4d8';
+  const litList = output6BuildLiteralList(eqs, allVars, numStateVars);
+  const eqSummary = eqs.map(eq => eqSummaryText(eq, allVars)).join(', ');
+  const linkKey = makeLinkKey('ff', stateVar);
+  const LIT_GAP = 30, LIT_X0 = 20;
+  const { litX, nextX } = output6LayoutLiterals(litList, LIT_X0, LIT_GAP);
+  const GATE_X = nextX + 20;
+  const ROW_H = 40, GROUP_GAP = 22, bodyTop = 50;
+
+  let svg = '';
+  let curY = bodyTop;
+  let maxRight = GATE_X;
+  const pins = [];
+
+  eqs.forEach((eq, gi) => {
+    const plane = output6RenderEquationPlane(eq, litX, GATE_X, curY, ROW_H, color);
+    svg += plane.svg;
+    if (plane.maxRight) maxRight = Math.max(maxRight, plane.maxRight);
+    pins.push({ label: eq.name, x: plane.out.x, y: plane.out.y, isConst: plane.out.isConst });
+    curY = plane.bottom;
+    if (gi < eqs.length - 1) curY += GROUP_GAP;
+  });
+
+  const bodyBottom = curY;
+  const bodyHeight = bodyBottom - bodyTop;
+  let bodySvg = output6LiteralBusSvg(litList, litX, bodyTop, bodyBottom);
+
+  const FF_X = maxRight + 70, FF_W = 76;
+  const FF_H = Math.max(bodyHeight, 74);
+  const FF_Y = bodyTop + (bodyHeight - FF_H) / 2;
+  bodySvg += `<rect x="${FF_X}" y="${FF_Y}" width="${FF_W}" height="${FF_H}" rx="10" fill="#162035" stroke="#4a80c4" stroke-width="1.5"/>`;
+  bodySvg += `<text x="${FF_X + FF_W / 2}" y="${FF_Y + 20}" font-size="12" font-weight="700" fill="#c8d8f0" text-anchor="middle">FF</text>`;
+  bodySvg += `<text x="${FF_X + FF_W / 2}" y="${FF_Y + 36}" font-size="11" fill="#c8d8f0" text-anchor="middle" font-family="monospace">${stateVar}</text>`;
+
+  pins.forEach((p, pi) => {
+    const targetY = FF_Y + (FF_H / (pins.length + 1)) * (pi + 1);
+    if (p.isConst) {
+      bodySvg += `<text x="${p.x - 6}" y="${p.y + 4}" font-size="12" fill="#64748b" text-anchor="end">${p.isConst}</text>`;
+      bodySvg += `<line x1="${p.x}" y1="${p.y}" x2="${FF_X}" y2="${targetY}" stroke="${color}" stroke-width="1.15" stroke-dasharray="3,2"/>`;
+    } else {
+      bodySvg += `<polyline points="${p.x},${p.y} ${FF_X - 14},${p.y} ${FF_X - 14},${targetY} ${FF_X},${targetY}" fill="none" stroke="${color}" stroke-width="1.25" stroke-linecap="round"/>`;
+    }
+    bodySvg += `<circle cx="${FF_X}" cy="${targetY}" r="2.1" fill="${color}"/>`;
+    bodySvg += `<text x="${FF_X - 18}" y="${targetY - 5}" font-size="10" fill="#c8d8f0" text-anchor="end">${p.label}</text>`;
+  });
+
+  // clock edge marker
+  if (settings && settings.clockEdge === 'neg') {
+    bodySvg += `<circle cx="${FF_X + FF_W / 2}" cy="${FF_Y + FF_H + 2}" r="3.2" fill="#162035" stroke="#4a80c4" stroke-width="1.1"/>`;
+  }
+  bodySvg += `<polygon points="${FF_X + FF_W / 2 - 6},${FF_Y + FF_H} ${FF_X + FF_W / 2 + 6},${FF_Y + FF_H} ${FF_X + FF_W / 2},${FF_Y + FF_H + 10}" fill="none" stroke="#4a80c4" stroke-width="1.1"/>`;
+  bodySvg += `<text x="${FF_X + FF_W / 2}" y="${FF_Y + FF_H + 24}" font-size="10" fill="#8fb4d8" text-anchor="middle">CLK</text>`;
+
+  const qY = FF_Y + FF_H * 0.32, qnY = FF_Y + FF_H * 0.7;
+  const outX = FF_X + FF_W + 38;
+  bodySvg += `<line x1="${FF_X + FF_W}" y1="${qY}" x2="${outX}" y2="${qY}" stroke="#8fb4d8" stroke-width="1.25" stroke-linecap="round"/>`;
+  bodySvg += `<circle cx="${outX}" cy="${qY}" r="2.1" fill="#8fb4d8"/>`;
+  bodySvg += `<text x="${outX + 7}" y="${qY + 4}" font-size="11" fill="#c8d8f0" font-family="monospace">${stateVar}</text>`;
+  bodySvg += `<line x1="${FF_X + FF_W}" y1="${qnY}" x2="${outX}" y2="${qnY}" stroke="#8fb4d8" stroke-width="1.25" stroke-linecap="round"/>`;
+  bodySvg += `<circle cx="${outX}" cy="${qnY}" r="2.1" fill="#8fb4d8"/>`;
+  bodySvg += `<text x="${outX + 7}" y="${qnY + 4}" font-size="11" fill="#c8d8f0" font-family="monospace">${stateVar}'</text>`;
+
+  const totalW = outX + 56;
+  const totalH = Math.max(FF_Y + FF_H + 34, bodyBottom + 10);
+  svg = output6GridBg(totalW, totalH) + svg + bodySvg;
+
+  return `<div class="output6-circuit-item" data-link-key="${linkKey}">
+    <div class="output6-circuit-item-title">FLIP-FLOP — ${stateVar}${eqSummary ? `  |  ${eqSummary}` : ''}</div>
+    <svg viewBox="0 0 ${totalW} ${totalH}" width="${totalW}" height="${totalH}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>
+  </div>`;
+}
+
+function renderOutput6OutputCircuit(eq, allVars, numStateVars) {
+  const color = '#8fb4d8';
+  const linkKey = makeLinkKey('out', eq.name);
+  const litList = output6BuildLiteralList([eq], allVars, numStateVars);
+  const LIT_GAP = 30, LIT_X0 = 20;
+  const { litX, nextX } = output6LayoutLiterals(litList, LIT_X0, LIT_GAP);
+  const GATE_X = nextX + 20;
+  const ROW_H = 40, bodyTop = 50;
+
+  const plane = output6RenderEquationPlane(eq, litX, GATE_X, bodyTop, ROW_H, color);
+  let body = plane.svg;
+  body += output6LiteralBusSvg(litList, litX, bodyTop, plane.bottom);
+
+  const pinX = plane.out.x + 50;
+  if (plane.out.isConst) {
+    body += `<text x="${plane.out.x - 6}" y="${plane.out.y + 4}" font-size="12" fill="#64748b" text-anchor="end">${plane.out.isConst}</text>`;
+    body += `<line x1="${plane.out.x}" y1="${plane.out.y}" x2="${pinX}" y2="${plane.out.y}" stroke="${color}" stroke-width="1.1" stroke-dasharray="3,2"/>`;
+  } else {
+    body += `<line x1="${plane.out.x}" y1="${plane.out.y}" x2="${pinX}" y2="${plane.out.y}" stroke="${color}" stroke-width="1.25" stroke-linecap="round"/>`;
+  }
+  body += `<circle cx="${pinX}" cy="${plane.out.y}" r="3.2" fill="#0c1525" stroke="${color}" stroke-width="1.35"/>`;
+  body += `<text x="${pinX + 10}" y="${plane.out.y + 4}" font-size="12" fill="#c8d8f0" font-family="monospace" font-weight="600">${eq.name}</text>`;
+
+  const totalW = pinX + 56;
+  const totalH = Math.max(plane.bottom + 10, plane.out.y + 30);
+  const svg = output6GridBg(totalW, totalH) + body;
+
+  return `<div class="output6-circuit-item" data-link-key="${linkKey}">
+    <div class="output6-circuit-item-title">${eqSummaryText(eq, allVars)}</div>
+    <svg viewBox="0 0 ${totalW} ${totalH}" width="${totalW}" height="${totalH}" xmlns="http://www.w3.org/2000/svg">${svg}</svg>
+  </div>`;
+}
+
+function renderOutput6CircuitSection(stateVarNames, ffEqs, outputEqs, allVars) {
+  const ffGroups = {};
+  ffEqs.forEach(eq => { if (!ffGroups[eq.ff]) ffGroups[eq.ff] = []; ffGroups[eq.ff].push(eq); });
+
+  let html = `<div class="output-card">
+    <div class="output-card-title">OUTPUT 6: DIGITAL CIRCUIT DIAGRAM</div>
+    <div class="output6-circuit-grid">`;
+
+  stateVarNames.forEach(sv => { html += renderOutput6FFCircuit(sv, ffGroups[sv] || [], allVars, stateVarNames.length); });
+  outputEqs.forEach(eq => { html += renderOutput6OutputCircuit(eq, allVars, stateVarNames.length); });
+
+  html += `</div></div>`;
+  return html;
+}
+
+function activateOutput6Link(linkKey) {
+  const panel = document.getElementById('right-panel');
+  if (!panel) return;
+
+  let matchedItem = null;
+  panel.querySelectorAll('.output6-circuit-item[data-link-key]').forEach(item => {
+    const isMatch = !!linkKey && item.getAttribute('data-link-key') === linkKey;
+    item.classList.toggle('link-highlight', isMatch);
+    if (isMatch) matchedItem = item;
+  });
+
+  panel.querySelectorAll('.circuit-link-target[data-link-key]').forEach(node => {
+    const isMatch = !!linkKey && node.getAttribute('data-link-key') === linkKey;
+    node.classList.toggle('circuit-link-target-active', isMatch);
+  });
+
+  if (matchedItem) matchedItem.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+}
+
+function setupOutputLinking() {
+  const panel = document.getElementById('right-panel');
+  if (!panel) return;
+
+  panel.querySelectorAll('.circuit-link-target[data-link-key]').forEach(node => {
+    const onActivate = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const linkKey = node.getAttribute('data-link-key');
+      const isActive = node.classList.contains('circuit-link-target-active');
+      activateOutput6Link(isActive ? '' : linkKey);
+    };
+    node.addEventListener('click', onActivate);
+    node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') onActivate(event);
+    });
+  });
+}
+
+
+function evaluateFF(eq, row, numStateBits) {
+  if (row.dc || !row.nsCode) return 'X';
+  const bitIdx = numStateBits - 1 - eq.bit;
+  const qBit = parseInt(row.stateBits[bitIdx]);
+  const nsBit = parseInt(row.nsCode[bitIdx]);
+  if (eq.type === 'J') { if (qBit === 1) return 'X'; return nsBit === 1 ? '1' : '0'; }
+  if (eq.type === 'K') { if (qBit === 0) return 'X'; return nsBit === 0 ? '1' : '0'; }
+  if (eq.type === 'T') return qBit !== nsBit ? '1' : '0';
+  if (eq.type === 'D') return nsBit === 1 ? '1' : '0';
+  if (eq.type === 'S') {
+    if (qBit === 0 && nsBit === 0) return '0';
+    if (qBit === 0 && nsBit === 1) return '1';
+    if (qBit === 1 && nsBit === 0) return '0';
+    return 'X'; // Q=1->1: S=X
+  }
+  if (eq.type === 'R') {
+    if (qBit === 0 && nsBit === 0) return 'X';
+    if (qBit === 0 && nsBit === 1) return '0';
+    if (qBit === 1 && nsBit === 0) return '1';
+    return '0'; // Q=1->1: R=0
+  }
+  return '-';
+}
+
+function renderOutput(stateVarNames, ffEqs, outputEqs, truthTable, allVars, numStateBits, inputVars) {
+  const rp = document.getElementById('right-panel');
+
+  const ffGroups = {};
+  ffEqs.forEach(eq => { if (!ffGroups[eq.ff]) ffGroups[eq.ff] = []; ffGroups[eq.ff].push(eq); });
+
+  let html = '';
+
+  // OUTPUT 1: FF Equations (colored)
+  html += `<div class="output-card">
+    <div class="output-card-title">OUTPUT 1: FLIP-FLOP INPUT EQUATIONS</div>
+    <div class="output-section-title">Flip-Flop Input Equations (Simplified)</div>
+    <div class="state-vars-row">
+      <span class="state-var-label">State Variables:</span>
+      ${stateVarNames.map(v => `<span class="state-var-badge">${v}</span>`).join('')}
+    </div>
+    <table class="ff-eq-table">
+      <thead><tr><th>Flip-Flop</th><th>Input</th><th>Equation</th></tr></thead><tbody>`;
+
+  stateVarNames.forEach(sv => {
+    const eqs = ffGroups[sv] || [];
+    eqs.forEach((eq, ei) => {
+      html += `<tr>
+        ${ei === 0 ? `<td class="ff-name" rowspan="${eqs.length}">FF for ${sv}</td>` : ''}
+        <td class="input-name">${eq.name}</td>
+        <td class="eq-value" style="font-family:monospace">${formatEqColored(eq.name, eq.terms, allVars, eq)}</td>
+      </tr>`;
+    });
+  });
+  html += `</tbody></table></div>`;
+
+  // OUTPUT 2: Output Equations
+  html += `<div class="output-card">
+    <div class="output-card-title">OUTPUT 2: OUTPUT EQUATIONS</div>
+    <div class="output-eq-list">`;
+  outputEqs.forEach(eq => {
+    html += `<div class="output-eq-item">
+      <span class="eq-label">${eq.name}</span>
+      <span class="eq-expr" style="font-family:monospace">${formatEqColored(eq.name, eq.terms, allVars, eq)}</span>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // OUTPUT 3: K-Maps (縱軸=狀態變數, 橫軸=輸入變數)
+  html += `<div class="output-card">
+    <div class="output-card-title">OUTPUT 3: KARNAUGH MAPS</div>
+    <div class="kmap-grid">`;
+  ffEqs.forEach(eq => { html += renderKMap(eq, truthTable, allVars, numStateBits, inputVars); });
+  outputEqs.forEach(eq => { html += renderKMap(eq, truthTable, allVars, numStateBits, inputVars); });
+  html += `</div></div>`;
+
+  // OUTPUT 4: Truth Table
+  const isMoore = (modelType === 'moore');
+  html += `<div class="output-card">
+    <div class="output-card-title">OUTPUT 4: ENCODED TRUTH TABLE</div>
+    <div style="overflow-x:auto;"><table class="truth-table"><thead><tr>`;
+  allVars.forEach(v => { html += `<th>${v}</th>`; });
+  stateVarNames.forEach(v => { html += `<th>${v}*</th>`; });
+  ffEqs.forEach(eq => { html += `<th>${eq.name}</th>`; });
+  outputEqs.forEach(eq => { html += `<th>${eq.name}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  // For Moore: track which state codes we've already emitted Z rowspan for
+  const mooreZRendered = new Set();
+
+  truthTable.forEach((row, ri) => {
+    html += '<tr>';
+    row.bits.forEach(b => html += `<td>${b}</td>`);
+    if (row.dc || !row.nsCode) {
+      stateVarNames.forEach(() => html += `<td class="highlight-val">-</td>`);
+      ffEqs.forEach(() => html += `<td class="highlight-val">X</td>`);
+      outputEqs.forEach(() => html += `<td class="highlight-val">-</td>`);
+    } else {
+      row.nsCode.split('').forEach(b => html += `<td class="highlight-val">${b}</td>`);
+      ffEqs.forEach(eq => html += `<td class="highlight-val">${evaluateFF(eq, row, numStateBits)}</td>`);
+
+      // Output Z column
+      outputEqs.forEach((oeq, oi) => {
+        // Get Z value from the original tableRows
+        const stateIdx = parseInt(row.stateBits, 2);
+        const zVal = (row.outputs && row.outputs[oi] !== undefined) ? row.outputs[oi] : '-';
+
+        if (isMoore) {
+          // Merge same-state rows: count how many truth table rows share this stateBits and are not dc
+          const key = row.stateBits + '_' + oi;
+          if (!mooreZRendered.has(key)) {
+            mooreZRendered.add(key);
+            const span = truthTable.filter(r => !r.dc && r.nsCode && r.stateBits === row.stateBits).length;
+            html += `<td class="highlight-val" rowspan="${span}" style="vertical-align:middle;background:#0f1a30">${zVal}</td>`;
+          }
+        } else {
+          html += `<td class="highlight-val">${zVal}</td>`;
+        }
+      });
+    }
+    html += '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  // OUTPUT 5: Circuit Diagram
+  html += `<div class="output-card">
+    <div class="output-card-title">OUTPUT 5: SEQUENTIAL CIRCUIT DIAGRAM</div>
+    <div class="circuit-svg-wrap" id="circuit-svg-wrap">
+      ${buildCircuitSVG(ffEqs, outputEqs, allVars, stateVarNames, inputVars)}
+    </div>
+    <div class="output5-hint">▲ Click a flip-flop or output label to highlight its detailed circuit below.</div>
+  </div>`;
+
+  html += renderOutput6CircuitSection(stateVarNames, ffEqs, outputEqs, allVars);
+
+  rp.innerHTML = html;
+  setupOutputLinking();
+}
+
+function renderKMap(eq, truthTable, allVars, numStateBits, inputVars) {
+  const n = allVars.length;
+  if (n > 5 || n < 1) return `<div class="kmap-item"><div class="kmap-item-title">${eq.name}</div><div style="color:#64748b;font-size:.75rem">Too many variables for K-map display</div></div>`;
+
+  // Collect values for each truth table row
+  const vals = truthTable.map((row, ri) => {
+    if (row.dc || !row.nsCode) return 'X';
+    if (eq.type) return evaluateFF(eq, row, numStateBits);
+    // output equation: check minterms
+    if (!eq.terms) return '-';
+    const bits = row.bits.join('');
+    for (const term of (eq.terms || [])) {
+      let match = true;
+      for (let i = 0; i < term.length; i++) {
+        if (term[i] !== '-' && term[i] !== bits[i]) { match = false; break; }
+      }
+      if (match) return '1';
+    }
+    return row.outputs ? (row.outputs[0] === '1' ? '1' : '0') : '0';
+  });
+
+  // --- K-Map Layout ---
+  // 縱軸 (rows) = 狀態變數 Q (numStateBits bits)
+  // 橫軸 (cols) = 輸入變數 X... (inputVars.length bits)
+  const rowVarCount = numStateBits;
+  const colVarCount = inputVars.length;
+  const rowVars = allVars.slice(0, rowVarCount);   // e.g. ['Q1','Q0']
+  const colVars = allVars.slice(rowVarCount);       // e.g. ['X']
+
+  const rowGray = graySeq(rowVarCount);
+  const colGray = colVarCount > 0 ? graySeq(colVarCount) : [0];
+
+  function cellVal(rg, cg) {
+    const rowBits = rg.toString(2).padStart(rowVarCount, '0');
+    const colBits = colVarCount > 0 ? cg.toString(2).padStart(colVarCount, '0') : '';
+    const fullBits = rowBits + colBits;
+    const idx = parseInt(fullBits, 2);
+    return { v: vals[idx] !== undefined ? vals[idx] : '-', fullBits, idx };
+  }
+
+  function cellColor(fullBits) {
+    const colors = [];
+    (eq.terms || []).forEach((term, ti) => {
+      let match = true;
+      for (let i = 0; i < term.length; i++) {
+        if (term[i] !== '-' && term[i] !== fullBits[i]) { match = false; break; }
+      }
+      if (match) colors.push(GROUP_COLORS[ti % GROUP_COLORS.length]);
+    });
+    return colors;
+  }
+
+  // Build table: header row = col gray codes, first column = row gray codes
+  const colHeaderLabel = colVarCount > 0 ? colVars.join('') : '-';
+  const rowHeaderLabel = rowVarCount > 0 ? rowVars.join('') : '-';
+
+  let tableHtml = `<table class="kmap-table"><tr>
+    <th style="font-size:.65rem">${rowHeaderLabel}＼${colHeaderLabel}</th>`;
+
+  colGray.forEach(cg => {
+    const lbl = colVarCount > 0 ? cg.toString(2).padStart(colVarCount,'0') : '-';
+    tableHtml += `<th>${lbl}</th>`;
+  });
+  tableHtml += '</tr>';
+
+  rowGray.forEach(rg => {
+    const rowBitsLbl = rowVarCount > 0 ? rg.toString(2).padStart(rowVarCount,'0') : '-';
+    tableHtml += `<tr><th>${rowBitsLbl}</th>`;
+    colGray.forEach(cg => {
+      const { v, fullBits } = cellVal(rg, cg);
+      const cls = (v==='1'||v==='X') ? ' class="highlight"' : '';
+      tableHtml += `<td${cls}>${v}</td>`;
+    });
+    tableHtml += '</tr>';
+  });
+  tableHtml += '</table>';
+
+  const simplifiedHtml = `<div class="kmap-simplified" style="font-family:monospace">(Simplified) ${formatEqColored(eq.name, eq.terms, allVars, eq)}</div>`;
+
+  return `<div class="kmap-item">
+    <div class="kmap-item-title">${eq.name}</div>
+    ${tableHtml}
+    ${simplifiedHtml}
+  </div>`;
+}
+
+function showError(msg) {
+  const rp = document.getElementById('right-panel');
+  rp.innerHTML = `<div class="output-card">
+    <div class="error-msg">⚠ ${msg}</div>
+    <div class="empty-state">
+      <div class="icon">⊡</div>
+      <p>Fix the error and click GENERATE again.</p>
+    </div>
+  </div>`;
+}
+
+function exportReport() {
+  const content = document.getElementById('right-panel').innerText;
+  const blob = new Blob([content], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'circuit_report.txt';
+  a.click();
+}
+
+function downloadTextFile(filename, text, mime = 'text/plain') {
+  const blob = new Blob([text], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function getSvgOuterHTML(svgEl) {
+  const clone = svgEl.cloneNode(true);
+  // Ensure xmlns exists for external viewing
+  if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  return new XMLSerializer().serializeToString(clone);
+}
+
+async function downloadSvgAsPng(svgEl, filename, bg = null, scale = 2) {
+  const svgText = getSvgOuterHTML(svgEl);
+  const vb = (svgEl.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+  let w = Number(svgEl.getAttribute('width')) || (vb.length === 4 ? vb[2] : 1200);
+  let h = Number(svgEl.getAttribute('height')) || (vb.length === 4 ? vb[3] : 800);
+  w = Math.max(1, Math.round(w));
+  h = Math.max(1, Math.round(h));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+  if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); }
+
+  const img = new Image();
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = url;
+  });
+  ctx.drawImage(img, 0, 0, w, h);
+
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function pickOutput5Svg() {
+  return document.querySelector('#circuit-svg-wrap svg');
+}
+function pickOutput6Svg() {
+  return document.querySelector('.output6-circuit-item.link-highlight svg') || document.querySelector('.output6-circuit-item svg');
+}
+
+function wireSettingsUI() {
+  // Settings open/close
+  document.querySelector('.btn-settings')?.addEventListener('click', () => openSettings());
+  document.getElementById('settings-close')?.addEventListener('click', () => closeSettings());
+  document.getElementById('settings-backdrop')?.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'settings-backdrop') closeSettings();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSettings();
+  });
+
+  // Apply initial select values
+  const themeSel = document.getElementById('setting-theme');
+  if (themeSel) themeSel.value = settings.theme;
+
+  themeSel?.addEventListener('change', () => {
+    settings.theme = themeSel.value;
+    saveSettings();
+    applyTheme();
+  });
+
+  // Exports
+  document.getElementById('export-o5-svg')?.addEventListener('click', () => {
+    const svg = pickOutput5Svg();
+    if (!svg) return alert('Cannot find Output 5 SVG. Please click GENERATE first.');
+    downloadTextFile('output5_circuit.svg', getSvgOuterHTML(svg), 'image/svg+xml');
+  });
+  document.getElementById('export-o5-png')?.addEventListener('click', async () => {
+    const svg = pickOutput5Svg();
+    if (!svg) return alert('Cannot find Output 5 SVG. Please click GENERATE first.');
+    const bg = (settings.theme === 'light') ? '#ffffff' : '#0a1020';
+    await downloadSvgAsPng(svg, 'output5_circuit.png', bg, 2);
+  });
+  document.getElementById('export-o6-svg')?.addEventListener('click', () => {
+    const svg = pickOutput6Svg();
+    if (!svg) return alert('Cannot find Output 6 SVG. Please click GENERATE first.');
+    downloadTextFile('output6_circuit.svg', getSvgOuterHTML(svg), 'image/svg+xml');
+  });
+  document.getElementById('export-o6-png')?.addEventListener('click', async () => {
+    const svg = pickOutput6Svg();
+    if (!svg) return alert('Cannot find Output 6 SVG. Please click GENERATE first.');
+    const bg = (settings.theme === 'light') ? '#ffffff' : '#0c1525';
+    await downloadSvgAsPng(svg, 'output6_circuit.png', bg, 2);
+  });
+}
+
+// ===================== INIT =====================
+loadSettings();
+applyTheme();
+document.getElementById('input-vars').addEventListener('input', () => { normalizeRowArraySizes(); renderTable(); });
+document.getElementById('output-vars').addEventListener('input', () => { normalizeRowArraySizes(); renderTable(); });
+wireSettingsUI();
+loadExample();
+</script>
+</body>
+</html>
